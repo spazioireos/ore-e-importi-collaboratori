@@ -10,7 +10,19 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 27 · 27nov26 — approvata da Christian e portata su `main` il 27/11/2026 («Nu\* e poi main»)** (prima su `main` la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale sul ramo di lavoro: rev 28 · 29nov26 — in attesa del Nu\* di Christian per `main`** (su `main` c'è la rev 27 · 27nov26 — approvata da Christian e portata su `main` il 27/11/2026 («Nu\* e poi main»)) (prima su `main` la rev 26).
+- 🔢 **rev 28 (29/11/2026, V Formule App sui dati veri del 28/11; Christian: «1, se ritieni sia bene, fallo. 2, non devono sommarsi»)**:
+  1. **«TS»: account e riga light della stessa persona non si sommano più.** In `foCostruisciAnno` le ore dei light vanno in `lig` a parte; per ogni
+     mese vale l'**account se ha ore**, altrimenti la **riga light**. Le righe-materia light della stessa persona continuano a sommarsi fra loro
+     (rev 18). Sui dati veri cambia il TS di ottobre di due persone (60 → 42 e 54,25 → 51,25). ⚠️ Supera la regola della rev 21 («un account + una
+     riga light con lo stesso nome si sommano»).
+  2. **Riquadro «Il credito ‹anno› viene da»: avviso quando le righe non tornano col credito** (oltre i 5 centesimi della quadratura rev 17):
+     «⚠ Queste righe non tornano col credito residuo (€ …): differenza € …. Succede con liquidazioni a una tariffa che nessun servizio ha, oppure con
+     una rettifica scritta a mano. Il credito giusto è quello della colonna «IMPORTO A CREDITO OPERATORE», riga TOTALE.» ⚠️ **`bkResid` NON è
+     stata toccata** (alimenta il riporto fra gli anni e l'Excel): i secchi non possono rappresentare ore liquidate a una tariffa diversa da quella
+     dei servizi, né una rettifica di ore e importo che non si corrispondono; il credito vero era già giusto. Sui dati veri l'avviso compare in 5 schede.
+  ⚠️ Dicitura nuova, scritta da Claude: l'avviso. Nessun calcolo, dato o credito cambia. **Provato**: `collaudo/col-rev28.cjs` **10/0** (confronto con
+  la rev 27 in `/col27/`); batteria `col-a01-*`, `col-rev21/22/25/26/27` a zero falliti (in `col-rev21` C03 aggiornato alla regola nuova).
 - 🚪 **rev 27 (27/11/2026, Christian: «nelle tabelle annue di ogni collaboratore … chiudere l'importo utilizzato» → «se desidero che le celle dei
   mesi successivi si blocchino, mi serve poterlo fare» → «quel servizio è semplicemente finito -ad esempio a giugno- e mi confonde vedere righe
   gialline compilabili nei mesi successivi»; su `main` dal 27/11/2026: «Nu\* e poi main»)**: un servizio si chiude **a mano** dal mese scelto. Col lucchetto

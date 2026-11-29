@@ -786,7 +786,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev27";
+var REV_FILE="rev28";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1339,7 +1339,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 27 \u00b7 27nov26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 28 \u00b7 29nov26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -1693,6 +1693,9 @@ function rYB(idx,yr,ci){
       if(neg)h+='<span style="font-size:10px;color:#c62828;font-style:italic">scoperto: liquidato pi\u00f9 del maturato</span>';
       h+='</div>';
     }
+    /* rev 28 (29/11/2026, V Formule App sui dati veri): se le righe non tornano col credito (oltre i centesimi della quadratura rev 17)
+       lo si dice: succede con liquidazioni a una tariffa che nessun servizio ha, o con una rettifica scritta a mano. bkResid NON e' toccata. */
+    (function(){var sm=0;for(var i3=0;i3<compEuro.length;i3++)sm=R2(sm+compEuro[i3]);var sc=R2(sm-cl.impRes);if(Math.abs(sc)>0.05){h+='<div style="margin-top:6px;font-size:12.5px;color:#b26a00;font-weight:700">\u26a0 Queste righe non tornano col credito residuo ('+fE(cl.impRes)+'): differenza '+fE(sc)+'. Succede con liquidazioni a una tariffa che nessun servizio ha, oppure con una rettifica scritta a mano. Il credito giusto \u00e8 quello della colonna \u00abIMPORTO A CREDITO OPERATORE\u00bb, riga TOTALE.</div>';}})();
     h+='</div>';
   }
   h+='</div>';
@@ -3959,7 +3962,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 27 \u00b7 27nov26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 28 \u00b7 29nov26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4066,10 +4069,11 @@ function foCostruisciAnno(y){
     }).then(function(ts){
       var perUM={};
       ts.forEach(function(doc){try{var t=doc.data()||{};if(Number(String(t.year==null?"":t.year).trim())!==y)return;var mm=parseInt(String(t.month==null?"":t.month).trim(),10);if(isNaN(mm)||mm<1||mm>12)return;var u=String(t.workerUid==null?"":t.workerUid).trim();if(!u||!utenti[u])return;var kk=u+"|"+mm;if(!perUM[kk])perUM[kk]=[];perUM[kk].push(t.days);}catch(e){}});
-      var out={},kk;
+      var out={},lig={},kk;   /* rev 28 (29/11/2026, Christian: «non devono sommarsi»): ore dell'ACCOUNT e ore delle righe LIGHT della stessa persona non si sommano piu'. Per ogni mese vale l'account se ha ore, altrimenti la riga light. Le righe-materia light della stessa persona continuano a sommarsi fra loro (rev 18). */
       for(kk in perUM){var sp=kk.split("|");var u=sp[0],mm=parseInt(sp[1],10);var nome=utenti[u];var ch=foChiave(nome);if(!ch)continue;segna(ch,nome);if(!out[ch])out[ch]=[0,0,0,0,0,0,0,0,0,0,0,0];out[ch][mm-1]+=foAggMese(perUM[kk]);}
       return FOdb.collection("lightsheets").get().then(function(ls){
-        ls.forEach(function(doc){try{var o=doc.data()||{};var nome=foNorm(o.name);if(!nome)return;var ch=foChiave(nome);if(!ch)return;var hy=(o.hours&&o.hours[y])?o.hours[y]:null;if(!hy)return;segna(ch,nome);if(!out[ch])out[ch]=[0,0,0,0,0,0,0,0,0,0,0,0];for(var m=1;m<=12;m++)out[ch][m-1]+=foLightMese(hy,m);}catch(e){}});
+        ls.forEach(function(doc){try{var o=doc.data()||{};var nome=foNorm(o.name);if(!nome)return;var ch=foChiave(nome);if(!ch)return;var hy=(o.hours&&o.hours[y])?o.hours[y]:null;if(!hy)return;segna(ch,nome);if(!lig[ch])lig[ch]=[0,0,0,0,0,0,0,0,0,0,0,0];for(var m=1;m<=12;m++)lig[ch][m-1]+=foLightMese(hy,m);}catch(e){}});
+        for(var cl in lig){if(!out[cl])out[cl]=[0,0,0,0,0,0,0,0,0,0,0,0];for(var ml=0;ml<12;ml++){if(!(out[cl][ml]>0))out[cl][ml]=lig[cl][ml];}}
         var amb={},c,i;for(c in nomiPerChiave){if(Object.keys(nomiPerChiave[c]).length>1)amb[c]=true;}
         /* rev 21 (19/11/2026): due ACCOUNT diversi (uid diversi) di Fogli ore sulla stessa chiave sono
            due persone, anche se il nome e' scritto IDENTICO: prima le loro ore si sommavano in un solo

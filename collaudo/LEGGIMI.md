@@ -61,3 +61,7 @@ informativo · rev22 25/25 · rev25 25/25 (targhetta ora letta dal file).
 `col-rev27.cjs` prova la chiusura a mano di un servizio («al ‹mese›»), con il confronto diretto sulla rev 26 (`COL26_URL`, predefinito
 `/col26/`); `COL_PNG` salva le anteprime. Esito: **19/19**. Batteria sulla rev 27 identica alla rev 26; in `col-rev26.cjs` la revisione
 attesa (targhetta e nome del file) ora si legge dal file dell'app.
+
+- `col-rev28.cjs` (rev 28, 29/11/2026): TS con account e riga light della stessa persona (vale l'account se ha ore, altrimenti la riga light),
+  righe light di due materie ancora sommate, avviso del riquadro «viene da» con una rettifica scritta a mano e nessun avviso nel caso sano.
+  Confronto con la rev 27 in `/col27/` (`COL27_URL`). **10/0**. `col-rev21.cjs` C03 aggiornato alla regola nuova.
