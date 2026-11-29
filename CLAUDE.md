@@ -10,7 +10,7 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale sul ramo di lavoro: rev 28 · 29nov26 — in attesa del Nu\* di Christian per `main`** (su `main` c'è la rev 27 · 27nov26 — approvata da Christian e portata su `main` il 27/11/2026 («Nu\* e poi main»)) (prima su `main` la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
 - 🔢 **rev 28 (29/11/2026, V Formule App sui dati veri del 28/11; Christian: «1, se ritieni sia bene, fallo. 2, non devono sommarsi»)**:
   1. **«TS»: account e riga light della stessa persona non si sommano più.** In `foCostruisciAnno` le ore dei light vanno in `lig` a parte; per ogni
      mese vale l'**account se ha ore**, altrimenti la **riga light**. Le righe-materia light della stessa persona continuano a sommarsi fra loro
