@@ -10,7 +10,19 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 29 · 04dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+- 🗂 **rev 29 (04/12/2026, Christian: «M1 ok») — FASE 3 di ANAGRAFICHE**: con «☁ Collega Fogli ore» (account admin) Collaboratori legge in **sola
+  lettura** l'archivio **Anagrafiche** (collection `anagrafiche`, `anaCenLeggi`: al collegamento e, con l'ANAGRAFICA aperta, se l'ultima lettura ha
+  più di 60 s; dopo un errore non riprova prima di 60 s, niente giri infiniti). La scheda con `legami.col` = nome del collaboratore porta i **13 campi**
+  (`ANA_CEN_CAMPI`) in `op.anag` (**copia**: lettere, Excel e calcolo del CF la usano) e il suo identificativo in **`op.anaId`** (`anaCenApplica`, a ogni
+  `render`); la copia non segna «NON SALVATO» ed entra nei dati al prossimo ✔ Salva. Per chi ha `op.anaId` quei campi sono **grigi**, spariscono
+  «🧮 Calcola» e «⇩ Domicilio = residenza», `anagSet` e `domComeRes` li ignorano; cadenza di pagamento e atti restano di Collaboratori.
+  **Scelta 2a**: l'ultima lettura si tiene in questo browser (chiave `spazioireos_opoc_anagcen`, **fuori dal backup**) e senza collegamento si mostra
+  quella, con data e ora. Riquadro in cima ai DATI PERSONALI: verde «I dati personali … arrivano da Anagrafiche — letti il … : si cambiano solo lì.»
+  (senza collegamento «— ultima lettura il … : si cambiano solo lì. Per aggiornarli premi «☁ Collega Fogli ore».»; + avviso se Anagrafiche non
+  risponde o se il nome è diverso), grigio «Questa persona non è ancora in Anagrafiche …» per chi non è collegato, arancio «Non riesco a leggere
+  Anagrafiche …». ⚠️ `op.name` non cambia da solo. ⚠️ Diciture nuove, scritte da Claude: i riquadri. Codice ES5 (niente ES6). **Provato**:
+  `collaudo/col-rev29.cjs` **18/0** sul banco comune (confronto con la rev 28 in `/col28/`).
 - 🔢 **rev 28 (29/11/2026, V Formule App sui dati veri del 28/11; Christian: «1, se ritieni sia bene, fallo. 2, non devono sommarsi»)**:
   1. **«TS»: account e riga light della stessa persona non si sommano più.** In `foCostruisciAnno` le ore dei light vanno in `lig` a parte; per ogni
      mese vale l'**account se ha ore**, altrimenti la **riga light**. Le righe-materia light della stessa persona continuano a sommarsi fra loro

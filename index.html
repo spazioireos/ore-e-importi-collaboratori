@@ -786,7 +786,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev28";
+var REV_FILE="rev29";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1197,6 +1197,8 @@ function fitW(){
 }
 function zoom100(){zoomScrivi(1);zoomApplica(1)}
 function render(){
+  try{anaCenApplica();}catch(e){}   /* rev 29: copia dei dati di Anagrafiche (anche l'ultima lettura tenuta in questo browser) */
+  if(A.v==="sheet"&&A.anagOpen)try{anaCenLeggi(false);}catch(e){}   /* rilettura se l'ultima ha piu' di 60 s */
   var el=document.getElementById('app');
   if(A.v==="cover")el.innerHTML=rCov();
   else if(A.v==="anagList")el.innerHTML=rAnagList();
@@ -1339,7 +1341,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 28 \u00b7 29nov26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 29 \u00b7 04dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -3180,7 +3182,7 @@ function normName(s){
   return out.replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");
 }
 window._anagAltro={};
-function anagSet(i,f,v){ensureAnag(i)[f]=v;markD()}
+function anagSet(i,f,v){if(A.d[i]&&A.d[i].anaId&&ANA_CEN_CAMPI.indexOf(f)>=0)return;ensureAnag(i)[f]=v;markD()}   /* rev 29: per chi e' collegato ad Anagrafiche quei campi si scrivono solo li' */
 // Imposta la cadenza di pagamento deducendola dal contratto (azione esplicita dell'utente, poi salva)
 function cadDeduci(i){
   var prop=cadDaContratto(i);
@@ -3194,6 +3196,7 @@ function cadDeduci(i){
 }
 // Domicilio uguale alla residenza: copia i tre campi, con conferma se il domicilio e' diverso e pieno
 function domComeRes(i){
+  if(A.d[i]&&A.d[i].anaId)return;   /* rev 29 */
   var an=ensureAnag(i);
   var ir=an.indRes||"",cr=an.capRes||"",lr=an.luogoRes||"";
   if(ir===""&&cr===""&&lr===""){alert("La residenza è vuota: non c'è nulla da copiare nel domicilio.");return}
@@ -3298,25 +3301,36 @@ function rAnag(i){
   h+='<span>'+(A.anagOpen?"\u25bc":"\u25b6")+'</span><span>\ud83d\udcc7 ANAGRAFICA</span>';
   h+='<span style="font-weight:400;font-size:10px;opacity:0.85">(dati personali '+pf+'/'+PERS_FIELDS.length+' \u2022 '+atti.length+' '+(atti.length===1?"atto":"atti")+')</span></div>';
   if(A.anagOpen){
+    /* rev 29 (Fase 3): per chi e' collegato ad Anagrafiche i 13 campi sono grigi, si leggono da li' */
+    var lk=!!op.anaId;
+    var grigio=function(f,lbl,w){
+      var v=an[f]||"";if(f==="sesso")v=(v==="M"?"M":v==="F"?"F":v);
+      return '<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">'+lbl+'</label><input type="text" value="'+escHTML(v)+'" disabled title="Si scrive nell\u2019app Anagrafiche" style="width:'+(w||150)+'px;font-size:11px;background:#f1f5f9;border:1px solid #cbd5e1;color:#334155;border-radius:3px;padding:3px 5px;font-family:\'Inter\',sans-serif"></div>';
+    };
     var fld=function(f,lbl,w,ph){
+      if(lk&&ANA_CEN_CAMPI.indexOf(f)>=0)return grigio(f,lbl,w);
       var v=an[f]||"";
       return '<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">'+lbl+'</label><input type="text" value="'+escHTML(v)+'" placeholder="'+(ph||"")+'" style="width:'+(w||150)+'px;font-size:11px;background:#fff9c4;border:1px solid #f59e0b;border-radius:3px;padding:3px 5px;font-family:\'Inter\',sans-serif" onchange="anagSet('+i+',\''+f+'\',this.value)"></div>';
     };
     // variante data (auto-slash)
     var fldD=function(f,lbl,w){
+      if(lk&&ANA_CEN_CAMPI.indexOf(f)>=0)return grigio(f,lbl,w);
       var v=an[f]||"";
       return '<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">'+lbl+'</label><input type="text" value="'+escHTML(v)+'" placeholder="gg/mm/aaaa" style="width:'+(w||90)+'px;font-size:11px;background:#fff9c4;border:1px solid #f59e0b;border-radius:3px;padding:3px 5px;font-family:\'Inter\',sans-serif" onchange="if(dtRifiuta(this))return;this.value=normDT(this.value);this.defaultValue=this.value;anagSet('+i+',\''+f+'\',this.value)"></div>';
     };
     h+='<div style="padding:10px 14px">';
     h+='<div style="font-size:11px;font-weight:900;color:#37474f;margin-bottom:5px">DATI PERSONALI</div>';
+    h+=anaCenRiquadro(op);
     h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">';
     h+=fld("cognome","Cognome",140)+fld("nome","Nome",140)+fld("luogoNascita","Luogo nascita",160)+fldD("dataNascita","Data nascita",90);
     var sx=an.sesso||"";
+    if(lk){h+=grigio("sesso","Sesso",60);}else{
     h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Sesso</label>';
     h+='<select onchange="anagSet('+i+',\'sesso\',this.value);render()" style="font-size:11px;font-family:\'Inter\',sans-serif;border:1px solid #f59e0b;border-radius:3px;background:#fff9c4;padding:3px;width:60px">';
-    h+='<option value=""'+(sx===""?" selected":"")+'>\u2014</option><option value="M"'+(sx==="M"?" selected":"")+'>M</option><option value="F"'+(sx==="F"?" selected":"")+'>F</option></select></div>';
+    h+='<option value=""'+(sx===""?" selected":"")+'>\u2014</option><option value="M"'+(sx==="M"?" selected":"")+'>M</option><option value="F"'+(sx==="F"?" selected":"")+'>F</option></select></div>';}
     var cfv=an.cf||"";
     var spia="";
+    if(lk){h+=grigio("cf","Codice fiscale",150);}else{
     if(cfv){
       if(cfValido(cfv))spia='<span style="font-size:9px;color:#2e7d32;font-weight:700">\u2713 formalmente valido</span>';
       else spia='<span style="font-size:9px;color:#c62828;font-weight:700">\u26a0 carattere di controllo errato</span>';
@@ -3325,12 +3339,13 @@ function rAnag(i){
     h+='<div style="display:flex;gap:3px;align-items:center">';
     h+='<input type="text" value="'+escHTML(cfv)+'" style="width:150px;font-size:11px;background:#fff9c4;border:1px solid #f59e0b;border-radius:3px;padding:3px 5px;font-family:\'Inter\',sans-serif" onchange="anagSet('+i+',\'cf\',this.value.toUpperCase());render()">';
     h+='<button class="btn btn-sm" style="background:#2e7d32;color:#fff" onclick="cfCalcolaOp('+i+')" title="Calcola il codice fiscale da cognome, nome, data di nascita, sesso e comune">\ud83e\uddee Calcola</button>';
-    h+='</div>'+spia+'</div>';
+    h+='</div>'+spia+'</div>';}
     h+=fld("email","Email",190);
     h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">';
     h+=fld("indRes","Indirizzo residenza",210)+fld("capRes","CAP",60)+fld("luogoRes","Luogo residenza",140);
+    if(!lk){
     h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">&nbsp;</label>';
-    h+='<button class="btn btn-sm" style="background:#00695c;color:#fff;white-space:nowrap" onclick="domComeRes('+i+')" title="Copia indirizzo, CAP e luogo dalla residenza al domicilio">⇩ Domicilio = residenza</button></div>';
+    h+='<button class="btn btn-sm" style="background:#00695c;color:#fff;white-space:nowrap" onclick="domComeRes('+i+')" title="Copia indirizzo, CAP e luogo dalla residenza al domicilio">⇩ Domicilio = residenza</button></div>';}
     h+=fld("indDom","Indirizzo domicilio",210)+fld("capDom","CAP",60)+fld("luogoDom","Luogo domicilio",140);
     h+='</div>';
     // ===== CADENZA DI PAGAMENTO (per-lavoratore) =====
@@ -3962,7 +3977,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 28 \u00b7 29nov26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 29 \u00b7 04dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4097,9 +4112,58 @@ function foSuggerimentiAnno(yr){var y=parseInt(yr,10);if(isNaN(y))return null;if
 function foSuggDi(op,yr){var mp=foSuggerimentiAnno(yr);if(!mp)return null;var ch=foChiave(op&&op.name);if(!ch)return null;if(mp.__amb&&mp.__amb[ch])return{amb:true};var arr=mp[ch];if(!arr)return null;return{ore:arr};}
 function foFmtOre(v){var n=Math.round(Number(v)*100)/100;if(!isFinite(n))return"";if(n===Math.floor(n))return String(n);var s=n.toFixed(2);s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",");}
 /* avvio/accesso/uscita del collegamento (login admin a Firebase, SOLA LETTURA) */
-function foInit(){if(FOapp)return true;if(!foDisponibile()){foStato="nonsdk";return false;}try{FOapp=firebase.initializeApp(FO_CFG,"fogliore");FOdb=FOapp.firestore();FOauth=FOapp.auth();FOauth.onAuthStateChanged(function(user){if(user&&user.email){foStato="collegato";foUtente=user.email;}else{foStato="spento";foUtente="";}FOcacheAnno={};FOpending={};FOfallito={};FOletto={};try{render();}catch(e){}});return true;}catch(e){foStato="errore";foErr=String(e&&e.message||e);return false;}}
+function foInit(){if(FOapp)return true;if(!foDisponibile()){foStato="nonsdk";return false;}try{FOapp=firebase.initializeApp(FO_CFG,"fogliore");FOdb=FOapp.firestore();FOauth=FOapp.auth();FOauth.onAuthStateChanged(function(user){if(user&&user.email){foStato="collegato";foUtente=user.email;}else{foStato="spento";foUtente="";anaCen.fresca=false;}FOcacheAnno={};FOpending={};FOfallito={};FOletto={};try{render();}catch(e){}if(foStato==="collegato")anaCenLeggi(true);});return true;}catch(e){foStato="errore";foErr=String(e&&e.message||e);return false;}}
 function foLogin(){if(!foInit()){alert("Il collegamento a Fogli ore non e' disponibile (SDK non caricato o sei offline).");return;}var em=prompt("Collega Fogli ore (SOLA LETTURA) — Email admin:","spazioireos@gmail.com");if(em===null)return;var pw=prompt("Password dell'account "+em+":");if(pw===null)return;foStato="collegando";try{render();}catch(e){}FOauth.signInWithEmailAndPassword(String(em).trim(),String(pw)).catch(function(e){foStato="errore";foErr=String(e&&e.message||e);alert("Accesso non riuscito: "+foErr);try{render();}catch(e2){}});}
 function foLogout(){if(FOauth){try{FOauth.signOut();}catch(e){}}FOcacheAnno={};FOpending={};FOfallito={};FOletto={};foStato="spento";foUtente="";try{render();}catch(e){}}
+/* rev 29 — FASE 3 di ANAGRAFICHE (Christian, 04/12/2026: «M1 ok»). Le anagrafiche si scrivono solo nell'app Anagrafiche
+   (collection «anagrafiche», stesso progetto di Fogli ore). Con «☁ Collega Fogli ore» (account admin) si leggono in SOLA LETTURA:
+   la scheda con legami.col uguale al nome del collaboratore porta i 13 campi anagrafici in op.anag (COPIA: lettere ed Excel la usano)
+   e il suo identificativo in op.anaId; per chi ha op.anaId quei campi sono GRIGI. L'ultima lettura si tiene in questo browser
+   (chiave spazioireos_opoc_anagcen, fuori dal backup) e senza collegamento si mostra quella, con data e ora (scelta 2a).
+   La copia NON segna «NON SALVATO»: entra nei dati al prossimo ✔ Salva. Il nome del collaboratore (op.name) non cambia da solo. */
+var ANA_CEN_CAMPI=["cognome","nome","luogoNascita","dataNascita","sesso","cf","email","indRes","capRes","luogoRes","indDom","capDom","luogoDom"];
+var ANA_CEN_KEY="spazioireos_opoc_anagcen";
+var anaCen=(function(){try{var o=JSON.parse(localStorage.getItem(ANA_CEN_KEY)||"null");if(o&&o.perCol&&typeof o.perCol==="object")return{perCol:o.perCol,quando:o.quando||0,err:"",fresca:false};}catch(e){}return{perCol:null,quando:0,err:"",fresca:false};})();
+var anaCenInCorso=false;
+function anaCenChiave(op){return String((op&&(op.name||op.sheet))||"");}
+function anaCenApplica(){
+  if(!anaCen.perCol||!A||!A.d)return false;var cambia=false;
+  for(var i=0;i<A.d.length;i++){var op=A.d[i];if(!op||typeof op!=="object")continue;var c=anaCen.perCol[anaCenChiave(op)];
+    if(!c){if(op.anaId&&anaCen.fresca){delete op.anaId;cambia=true;}continue;}
+    if(!op.anag||typeof op.anag!=="object")op.anag={};
+    for(var k=0;k<ANA_CEN_CAMPI.length;k++){var f=ANA_CEN_CAMPI[k];var v=(c[f]==null)?"":String(c[f]);if(String(op.anag[f]==null?"":op.anag[f])!==v){op.anag[f]=v;cambia=true;}}
+    if(op.anaId!==c.id){op.anaId=c.id;cambia=true;}}
+  return cambia;
+}
+function anaCenLeggi(forza){
+  if(foStato!=="collegato"||!FOdb||anaCenInCorso)return;
+  if(!forza&&anaCen.fresca&&(Date.now()-anaCen.quando)<60000)return;
+  if(!forza&&anaCen.err&&(Date.now()-(anaCen.errQuando||0))<60000)return;   /* dopo un errore non si riprova prima di 60 s (niente giri infiniti, come la rev 25) */
+  anaCenInCorso=true;
+  FOdb.collection("anagrafiche").get().then(function(snap){
+    var per={};snap.forEach(function(d){var x=d.data()||{};var k=x.legami&&x.legami.col;if(k!=null&&String(k)!==""){var o={id:d.id};for(var j=0;j<ANA_CEN_CAMPI.length;j++)o[ANA_CEN_CAMPI[j]]=(x[ANA_CEN_CAMPI[j]]==null?"":String(x[ANA_CEN_CAMPI[j]]));per[String(k)]=o;}});
+    anaCen={perCol:per,quando:Date.now(),err:"",fresca:true};
+    try{localStorage.setItem(ANA_CEN_KEY,JSON.stringify({perCol:per,quando:anaCen.quando}));}catch(e){}
+    anaCenInCorso=false;anaCenApplica();try{render();}catch(e){}
+  }).catch(function(e){anaCenInCorso=false;anaCen.err=(e&&e.code)||"errore";anaCen.errQuando=Date.now();anaCen.fresca=false;try{render();}catch(e2){}});
+}
+function anaCenQuando(ms){if(!ms)return"";var d=new Date(ms);var p=function(n){return n<10?"0"+n:""+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" alle "+p(d.getHours())+"."+p(d.getMinutes());}
+/* il riquadro in cima ai dati personali. ⚠ Diciture nuove, scritte da Claude. */
+function anaCenRiquadro(op){
+  var st='margin:0 0 8px;padding:6px 10px;border-radius:6px;font-size:12.5px;line-height:1.4;';
+  if(op.anaId){
+    var t='🗂 I <b>dati personali</b> (nome, nascita, codice fiscale, email, residenza, domicilio) arrivano da <b>Anagrafiche</b>';
+    if(anaCen.fresca)t+=' — letti il '+anaCenQuando(anaCen.quando)+': si cambiano solo lì.';
+    else t+=(anaCen.quando?' — ultima lettura il '+anaCenQuando(anaCen.quando):'')+': si cambiano solo lì. Per aggiornarli premi «☁ Collega Fogli ore».';
+    if(anaCen.err)t+=' ⚠ Adesso Anagrafiche non risponde: vedi l’ultima copia.';
+    var nA=((op.anag&&op.anag.cognome)||"")+" "+((op.anag&&op.anag.nome)||"");nA=nA.replace(/^\s+|\s+$/g,"").toUpperCase();
+    if(nA&&nA!==String(op.name||"").toUpperCase())t+=' ⚠ In Anagrafiche il nome è «'+escHTML(nA)+'», qui la scheda si chiama «'+escHTML(op.name||"")+'».';
+    return '<div class="ana-cen-box" style="'+st+'background:#ecfdf5;border:1.5px solid #86efac;color:#14532d">'+t+'</div>';
+  }
+  if(anaCen.fresca)return '<div class="ana-cen-box" style="'+st+'background:#f8fafc;border:1.5px solid #cbd5e1;color:#334155">Questa persona non è ancora in <b>Anagrafiche</b>: i dati personali si scrivono qui come prima (in Anagrafiche, «⬅ Trasferisci da Collaboratori» la collega).</div>';
+  if(anaCen.err)return '<div class="ana-cen-box" style="'+st+'background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12">⚠ Non riesco a leggere Anagrafiche: i dati personali di questa scheda restano quelli scritti qui.</div>';
+  return '';
+}
 /* pulsante da mettere nella barra della copertina */
 function foBottoneHTML(){
   if(foStato==="collegato")return'<button class="btn btn-sm" style="background:#e8f5e9;border:1px solid #2e7d32;color:#1b5e20" onclick="foLogout()" title="Collegato come '+foNorm(foUtente)+' — clicca per scollegare. La lettura e’ di sola lettura.">☁ Fogli ore ✓</button>';
