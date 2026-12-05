@@ -21,7 +21,7 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   `drive.file` l'app vede solo ciò che ha creato lei: una cartella con lo stesso nome fatta a mano non la vede e ne crea una sua. ⚠️ Gli altri file
   (backup JSON, Excel, PDF, .docx) restano scaricati dal browser: per mandarli su Drive si sceglie come cartella dei download una cartella di Google Drive per
   computer (impostazione del browser). ⚠️ Diciture nuove, scritte da Claude: i due avvisi e il suggerimento. Codice ES5. **Provato**: `collaudo/col-rev30.cjs`
-  **16/0** con un finto Google Drive (confronto con la rev 29 in `/col29/`: là il file nasce nella radice). 🐞 **Trovato e NON toccato (preesistente,
+  **16/0** con un finto Google Drive (confronto con la rev 29 in `/col29/`: là il file nasce nella radice). Batteria sulla rev 30 a zero falliti: `col-a01-*` (base 47 · calc 35 · dati 27 + 1 non verificato · import2 4 · ts 23 · graf 47 · contr 15 · limiti 7), `col-rev21` 53 + 1 informativo, `rev22` 25, `rev25` 25, `rev26` 15, `rev27` 19, `rev28` 10, `rev29` 18 (Y01: la targhetta ora si legge dal file: attesa aggiornata, non aggirata). 🐞 **Trovato e NON toccato (preesistente,
   identico nella rev 29)**: «Recupera da Google Drive» della schermata di recupero dice «File Drive vuoto o non valido.» perché aspetta un elenco, mentre dal
   formato `opoc-3` il backup su Drive è un pacchetto `{formato, operatori, …}` (il collegamento normale, `driveLoad`, lo legge giusto con `scarta`).
 - 🗂 **rev 29 (04/12/2026, Christian: «M1 ok») — FASE 3 di ANAGRAFICHE**: con «☁ Collega Fogli ore» (account admin) Collaboratori legge in **sola

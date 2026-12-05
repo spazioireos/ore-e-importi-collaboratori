@@ -30,7 +30,7 @@ const lsOps = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('spazioire
     T('Y00 rev 28: collegata a Fogli ore, CF scrivibile e vuoto, nessun riquadro', (await V.pg.locator('.ana-cen-box').count()) === 0 && !(await campo(V.pg, 'Codice fiscale').isDisabled()) && (await campo(V.pg, 'Email').inputValue()) === 'vecchia@esempio.it');
     await V.ctx.close(); }
   const A = await apri(br, 'col', 'c29', conA); const pg = A.pg;
-  T('Y01 targhetta rev 29', /rev 29 · 04dic26/.test(await pg.locator('.revtag').first().innerText()));
+  T('Y01 targhetta (letta dal file dell\'app, rev 29 o successiva)', (m => m && +m[1] >= 29)((await pg.locator('.revtag').first().innerText()).match(/rev (\d+) · \d\d[a-z]{3}\d\d/)));
   await anagrafica(pg, 'BIANCHI ANNA');
   T('Y02 non collegata a Fogli ore e mai letta: nessun riquadro, campi scrivibili come prima', (await pg.locator('.ana-cen-box').count()) === 0 && !(await campo(pg, 'Email').isDisabled()));
   await K.colCollega(pg); await K.attesa(1200); await anagrafica(pg, 'BIANCHI ANNA');
