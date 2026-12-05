@@ -10,7 +10,18 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 31 · 05dic26 — sul ramo di lavoro, in attesa del nulla osta per `main`** (su `main` la rev 30). Prima: **rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+- 🗂 **rev 31 (05/12/2026, Christian: «ho inserito un nome in anagrafica come collaboratore, ma non lo ritrovo nell'app Collaboratori» → «preparA le
+  due modifiche del punto 3 per Collaboratori»)**: con «☁ Collega Fogli ore», in copertina (sotto la cadenza) il riquadro **«🗂 In Anagrafiche ci sono N persone
+  segnate «Collaboratore» che qui non hanno ancora una scheda»** con un pulsante **«+ Crea scheda NOME»** per ciascuna (`anaDaCreare`, `anaDaCreareHTML`,
+  `anaCreaScheda`; classi `.ana-crea-box`, `.ana-crea`). Sono le schede di Anagrafiche con `col` vero, non archiviate, il cui legame `legami.col` (lo mette da
+  sola Anagrafiche rev 6) non corrisponde a nessun collaboratore (`anaCenChiave`). Il pulsante apre «Nuovo Operatore» col nome già scritto e **bloccato**
+  (è il legame; `A.daAna`), l'etichetta foglio uguale al nome e l'anno di oggi; tariffa, anno e servizio si scrivono come sempre; «Crea» fa la scheda,
+  `anaCenApplica` la collega (`op.anaId`) e i dati personali arrivano da Anagrafiche (grigi). Si salva col ✔ Salva come sempre. `anaCenLeggi` tiene ora
+  anche `col` e `archiviata` di ogni scheda e si richiama anche in copertina (al più una lettura al minuto). Un collaboratore già presente con lo stesso nome
+  si collega da sé (niente pulsante). In Anagrafiche non si scrive niente. Il pulsante «+ Aggiungi operatore» resta com'era (nome vuoto e scrivibile).
+  ⚠️ Diciture nuove, scritte da Claude: il riquadro, «+ Crea scheda …», la riga verde nel modulo. Codice ES5. **Provato**: `rendicontazione-usoint/collaudo/
+  interconnessioni/ic-04-b12-da-creare.cjs` **25/0** (confronto con la rev 30 in `/col30/`).
 - 📁 **rev 30 (05/12/2026, Christian: «Tutto ciò che si salva in drive dal gestionale … possiamo indirizzare in un'unica cartella?» → «Nu\*»; su `main` dal 05/12/2026: «Nu\* per mettere la rev 30 online e correggi il pulsante «Recupera da Google Drive»»)**: il backup su
   Google Drive («☁ Collega Drive», file `Operatori_Occasionali_SpazioIreos_backup.json`) va nella cartella **«Gestionale Spazio Ireos»** (`DRIVE_FOLDER_NAME`,
   `driveFolderId`, funzione nuova `driveFindFolder`: la cerca, se non c'è la crea nella radice di «Il mio Drive»). Prima il file nasceva nella **radice**.
