@@ -786,7 +786,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev30";
+var REV_FILE="rev31";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1199,6 +1199,7 @@ function zoom100(){zoomScrivi(1);zoomApplica(1)}
 function render(){
   try{anaCenApplica();}catch(e){}   /* rev 29: copia dei dati di Anagrafiche (anche l'ultima lettura tenuta in questo browser) */
   if(A.v==="sheet"&&A.anagOpen)try{anaCenLeggi(false);}catch(e){}   /* rilettura se l'ultima ha piu' di 60 s */
+  if(A.v==="cover")try{anaCenLeggi(false);}catch(e){}   /* rev 31: anche in copertina, per le persone «da creare» (al piu' una lettura al minuto) */
   var el=document.getElementById('app');
   if(A.v==="cover")el.innerHTML=rCov();
   else if(A.v==="anagList")el.innerHTML=rAnagList();
@@ -1341,7 +1342,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 30 \u00b7 05dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 31 \u00b7 05dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -1401,6 +1402,7 @@ function rCov(){
   h+='</div>';
   // ===== POST-IT: cadenza di pagamento, nominativi raggruppati =====
   h+=rCadenzaBox();
+  h+=anaDaCreareHTML();   /* rev 31 */
   h+='<div style="display:none">';
   h+='</div>';
   h+='</div><div class="op-grid">';
@@ -1707,12 +1709,18 @@ function rYB(idx,yr,ci){
 function rMNO(){
   var h='<div class="modal-overlay" onclick="if(event.target===this){A.modal=null;render()}" onkeydown="if(event.key===\'Escape\'){A.modal=null;render()}">';
   h+='<div class="modal" role="dialog" aria-modal="true"><h3>Nuovo Operatore</h3>';
+  if(A.daAna){   /* rev 31: scheda da creare per una persona di Anagrafiche: il nome e' il legame, non si cambia qui */
+    h+='<div class="cf-info" style="background:#ecfdf5;border-color:#86efac;color:#14532d">\ud83d\uddc2 Persona di <b>Anagrafiche</b>: il nome resta quello (serve a collegarla) e i dati personali arriveranno da l\u00ec.</div>';
+    h+='<label>Cognome e Nome</label><input id="nN" value="'+escHTML(A.daAna)+'" readonly style="background:#f1f5f9;border-color:#cbd5e1;color:#334155">';
+    h+='<label>Etichetta foglio</label><input id="nS" value="'+escHTML(A.daAna)+'">';
+  }else{
   h+='<label>Cognome e Nome</label><input id="nN" placeholder="COGNOME NOME">';
   h+='<label>Etichetta foglio</label><input id="nS" placeholder="Es. Rossi (18)">';
+  }
   h+='<label>Costo orario \u20ac</label><input id="nR" type="text" inputmode="decimal" value="18,00">';
   h+='<label>Anno iniziale</label><input id="nYr" type="number" value="2025">';
   h+='<label>Servizio principale</label><input id="nV" placeholder="Es. 2025 CAM MUN1">';
-  h+='<div class="ma"><button class="btn btn-back" onclick="A.modal=null;render()">Annulla</button>';
+  h+='<div class="ma"><button class="btn btn-back" onclick="A.modal=null;A.daAna=null;render()">Annulla</button>';
   h+='<button class="btn btn-new" onclick="creaOp()">Crea</button></div></div></div>';return h;
 }
 function rMNY(){
@@ -3716,7 +3724,9 @@ function creaOp(){
   if(gia>0){ if(!confirm("Esiste gi\u00e0 "+(gia===1?"un collaboratore":(gia+" collaboratori"))+" con questo nome:\n\n"+nm+"\n\nPuoi crearlo lo stesso, ma nell'elenco saranno difficili da distinguere.\n\nVuoi crearlo?"))return; }
   if(!sh)sh=nm;
   var yrs={};yrs[yr]={default_rate:rt,services:[{name:vc,residual:0,hours:eL(),rate:rt}],payments:[]};
+  if(A.daAna)nm=A.daAna;   /* rev 31: il legame con Anagrafiche e' il nome */
   A.d.push({sheet:sh,name:nm,years:yrs});
+  if(A.daAna){A.daAna=null;try{anaCenApplica();}catch(eA){}}
   A.modal=null;markD();A.sel=A.d.length-1;A.v="sheet";render();
 }
 render();
@@ -4022,7 +4032,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 30 \u00b7 05dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 31 \u00b7 05dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4186,13 +4196,32 @@ function anaCenLeggi(forza){
   if(!forza&&anaCen.err&&(Date.now()-(anaCen.errQuando||0))<60000)return;   /* dopo un errore non si riprova prima di 60 s (niente giri infiniti, come la rev 25) */
   anaCenInCorso=true;
   FOdb.collection("anagrafiche").get().then(function(snap){
-    var per={};snap.forEach(function(d){var x=d.data()||{};var k=x.legami&&x.legami.col;if(k!=null&&String(k)!==""){var o={id:d.id};for(var j=0;j<ANA_CEN_CAMPI.length;j++)o[ANA_CEN_CAMPI[j]]=(x[ANA_CEN_CAMPI[j]]==null?"":String(x[ANA_CEN_CAMPI[j]]));per[String(k)]=o;}});
+    var per={};snap.forEach(function(d){var x=d.data()||{};var k=x.legami&&x.legami.col;if(k!=null&&String(k)!==""){var o={id:d.id};for(var j=0;j<ANA_CEN_CAMPI.length;j++)o[ANA_CEN_CAMPI[j]]=(x[ANA_CEN_CAMPI[j]]==null?"":String(x[ANA_CEN_CAMPI[j]]));o.col=!!x.col;o.archiviata=!!x.archiviata;per[String(k)]=o;}});
     anaCen={perCol:per,quando:Date.now(),err:"",fresca:true};
     try{localStorage.setItem(ANA_CEN_KEY,JSON.stringify({perCol:per,quando:anaCen.quando}));}catch(e){}
     anaCenInCorso=false;anaCenApplica();try{render();}catch(e){}
   }).catch(function(e){anaCenInCorso=false;anaCen.err=(e&&e.code)||"errore";anaCen.errQuando=Date.now();anaCen.fresca=false;try{render();}catch(e2){}});
 }
 function anaCenQuando(ms){if(!ms)return"";var d=new Date(ms);var p=function(n){return n<10?"0"+n:""+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" alle "+p(d.getHours())+"."+p(d.getMinutes());}
+/* rev 31 (05/12/2026, Christian: «preparA le due modifiche del punto 3 per Collaboratori»): le persone segnate «Collaboratore» in
+   Anagrafiche (collegate col nome dalla rev 6 di Anagrafiche) che qui non hanno una scheda. «+ Crea scheda» apre «Nuovo Operatore»
+   col nome gia' scritto e bloccato: creata la scheda, anaCenApplica la collega e i dati personali arrivano da Anagrafiche.
+   Si vede in copertina con l'ultima lettura di Anagrafiche (quella del collegamento a Fogli ore). ⚠ Diciture nuove, scritte da Claude. */
+function anaDaCreare(){
+  if(!anaCen||!anaCen.perCol)return[];var ci={};for(var i=0;i<A.d.length;i++)ci[anaCenChiave(A.d[i])]=1;
+  var out=[];for(var k in anaCen.perCol){if(!Object.prototype.hasOwnProperty.call(anaCen.perCol,k))continue;var c=anaCen.perCol[k];if(c&&c.col===true&&!c.archiviata&&!ci[k])out.push(k);}
+  out.sort();return out;
+}
+function anaDaCreareHTML(){
+  var l=anaDaCreare();if(!l.length)return"";
+  var h='<div class="ana-crea-box" style="margin:8px 0;padding:8px 10px;border-radius:8px;background:#ecfdf5;border:1.5px solid #86efac;color:#14532d;font-size:13px">';
+  h+='\ud83d\uddc2 In <b>Anagrafiche</b> '+(l.length===1?'c\u2019\u00e8 <b>1</b> persona segnata «Collaboratore» che qui non ha ancora una scheda':'ci sono <b>'+l.length+'</b> persone segnate «Collaboratore» che qui non hanno ancora una scheda')+':';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+  for(var i=0;i<l.length;i++)h+='<button class="btn btn-sm ana-crea" style="background:#14532d;color:#fff" onclick="anaCreaScheda('+i+')" title="Crea la scheda di '+escHTML(l[i])+': i dati personali arriveranno da Anagrafiche">+ Crea scheda '+escHTML(l[i])+'</button>';
+  return h+'</div></div>';
+}
+function anaCreaScheda(i){var l=anaDaCreare();if(!l[i])return;A.daAna=l[i];A.modal="newop";render();try{var y=document.getElementById("nYr");if(y)y.value=String(new Date().getFullYear());var r=document.getElementById("nR");if(r)r.focus();}catch(e){}}
+window.anaCreaScheda=anaCreaScheda;
 /* il riquadro in cima ai dati personali. ⚠ Diciture nuove, scritte da Claude. */
 function anaCenRiquadro(op){
   var st='margin:0 0 8px;padding:6px 10px;border-radius:6px;font-size:12.5px;line-height:1.4;';

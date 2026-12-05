@@ -67,7 +67,7 @@ const toastTxt = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.
     await V.ctx.close(); }
   /* 1: Drive vuoto */
   const D1 = nuovoDrive(); const A = await apri(br, 'col', 'c30-a', D1); const pg = A.pg;
-  T('Z01 targhetta rev 30', /rev 30 · 05dic26/.test(await pg.locator('.revtag').first().innerText()));
+  T('Z01 targhetta (letta dal file, rev 30 o successiva)', (m => m && +m[1] >= 30)((await pg.locator('.revtag').first().innerText()).match(/rev (\d+) · \d\d[a-z]{3}\d\d/)));
   await collega(pg);
   let c = cartelle(D1), b = backups(D1);
   T('Z02 Drive vuoto: crea UNA cartella «Gestionale Spazio Ireos» nella radice', c.length === 1 && c[0].parents.join() === 'root', JSON.stringify(c));
