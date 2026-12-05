@@ -68,5 +68,5 @@ attesa (targhetta e nome del file) ora si legge dal file dell'app.
 
 - `col-rev30.cjs` (rev 30, 05/12/2026): backup su Google Drive nella cartella «Gestionale Spazio Ireos», con un finto Google Drive servito dallo script
   (regole del permesso `drive.file`): cartella creata, file nato dentro, file vecchio della radice spostato, secondo accesso senza doppioni, due file
-  con lo stesso nome, cartella fatta a mano, cartella non creabile; «Recupera da Google Drive» solo informativo (preesistente). Confronto con la rev 29
-  in `/col29/`. `COL_PNG` salva le anteprime. **16/0**.
+  con lo stesso nome, cartella fatta a mano, cartella non creabile; «Recupera da Google Drive» corretto (pacchetto opoc-3, formato vecchio, file rotto,
+  nessun backup). Confronto con la rev 29 in `/col29/`. `COL_PNG` salva le anteprime. **22/0**.
