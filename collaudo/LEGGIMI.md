@@ -65,3 +65,8 @@ attesa (targhetta e nome del file) ora si legge dal file dell'app.
 - `col-rev28.cjs` (rev 28, 29/11/2026): TS con account e riga light della stessa persona (vale l'account se ha ore, altrimenti la riga light),
   righe light di due materie ancora sommate, avviso del riquadro «viene da» con una rettifica scritta a mano e nessun avviso nel caso sano.
   Confronto con la rev 27 in `/col27/` (`COL27_URL`). **10/0**. `col-rev21.cjs` C03 aggiornato alla regola nuova.
+
+- `col-rev30.cjs` (rev 30, 05/12/2026): backup su Google Drive nella cartella «Gestionale Spazio Ireos», con un finto Google Drive servito dallo script
+  (regole del permesso `drive.file`): cartella creata, file nato dentro, file vecchio della radice spostato, secondo accesso senza doppioni, due file
+  con lo stesso nome, cartella fatta a mano, cartella non creabile; «Recupera da Google Drive» solo informativo (preesistente). Confronto con la rev 29
+  in `/col29/`. `COL_PNG` salva le anteprime. **16/0**.
