@@ -10,7 +10,20 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 30 · 05dic26 — sul ramo di lavoro, in attesa del nulla osta per `main`** (su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+- 📁 **rev 30 (05/12/2026, Christian: «Tutto ciò che si salva in drive dal gestionale … possiamo indirizzare in un'unica cartella?» → «Nu\*»)**: il backup su
+  Google Drive («☁ Collega Drive», file `Operatori_Occasionali_SpazioIreos_backup.json`) va nella cartella **«Gestionale Spazio Ireos»** (`DRIVE_FOLDER_NAME`,
+  `driveFolderId`, funzione nuova `driveFindFolder`: la cerca, se non c'è la crea nella radice di «Il mio Drive»). Prima il file nasceva nella **radice**.
+  Un file di prima fuori dalla cartella si **sposta** dentro (`driveFindFile`: `PATCH addParents/removeParents`, avviso «Backup su Drive spostato nella cartella
+  «Gestionale Spazio Ireos»»): niente si cancella; se ce n'è già uno nella cartella si usa quello e l'altro resta dov'è. Se la cartella non si riesce a
+  creare il backup si salva lo stesso nella radice con l'avviso «⚠ Non riesco a creare la cartella … : il backup va nella radice del tuo Drive».
+  Suggerimento sullo stato «Drive OK»: «Il backup sta nella cartella «Gestionale Spazio Ireos» del tuo Google Drive». ⚠️ **Limite dichiarato**: col permesso
+  `drive.file` l'app vede solo ciò che ha creato lei: una cartella con lo stesso nome fatta a mano non la vede e ne crea una sua. ⚠️ Gli altri file
+  (backup JSON, Excel, PDF, .docx) restano scaricati dal browser: per mandarli su Drive si sceglie come cartella dei download una cartella di Google Drive per
+  computer (impostazione del browser). ⚠️ Diciture nuove, scritte da Claude: i due avvisi e il suggerimento. Codice ES5. **Provato**: `collaudo/col-rev30.cjs`
+  **16/0** con un finto Google Drive (confronto con la rev 29 in `/col29/`: là il file nasce nella radice). Batteria sulla rev 30 a zero falliti: `col-a01-*` (base 47 · calc 35 · dati 27 + 1 non verificato · import2 4 · ts 23 · graf 47 · contr 15 · limiti 7), `col-rev21` 53 + 1 informativo, `rev22` 25, `rev25` 25, `rev26` 15, `rev27` 19, `rev28` 10, `rev29` 18 (Y01: la targhetta ora si legge dal file: attesa aggiornata, non aggirata). 🐞 **Trovato e NON toccato (preesistente,
+  identico nella rev 29)**: «Recupera da Google Drive» della schermata di recupero dice «File Drive vuoto o non valido.» perché aspetta un elenco, mentre dal
+  formato `opoc-3` il backup su Drive è un pacchetto `{formato, operatori, …}` (il collegamento normale, `driveLoad`, lo legge giusto con `scarta`).
 - 🗂 **rev 29 (04/12/2026, Christian: «M1 ok») — FASE 3 di ANAGRAFICHE**: con «☁ Collega Fogli ore» (account admin) Collaboratori legge in **sola
   lettura** l'archivio **Anagrafiche** (collection `anagrafiche`, `anaCenLeggi`: al collegamento e, con l'ANAGRAFICA aperta, se l'ultima lettura ha
   più di 60 s; dopo un errore non riprova prima di 60 s, niente giri infiniti). La scheda con `legami.col` = nome del collaboratore porta i **13 campi**

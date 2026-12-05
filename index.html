@@ -786,7 +786,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev29";
+var REV_FILE="rev30";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1341,7 +1341,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 29 \u00b7 04dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 30 \u00b7 05dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -3726,6 +3726,11 @@ render();
 var DRIVE_CLIENT_ID="703306709757-thc8e8oacrnbqlpmi1ood986dsv6umpl.apps.googleusercontent.com";
 var DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
 var DRIVE_FILE_NAME="Operatori_Occasionali_SpazioIreos_backup.json";
+/* rev 30 (05/12/2026, Christian: «Nu*»): il backup su Drive sta nella cartella «Gestionale Spazio Ireos», che l'app crea se non c'e'.
+   Il file di prima, se e' altrove (per esempio nella radice di «Il mio Drive»), si SPOSTA nella cartella: niente si cancella.
+   Con il permesso drive.file l'app vede solo i file e le cartelle che ha creato lei: una cartella con lo stesso nome fatta a mano non la vede. */
+var DRIVE_FOLDER_NAME="Gestionale Spazio Ireos";
+var driveFolderId=null;
 var driveToken=null;
 var driveFileId=null;
 var driveStatus="off"; // off, ok, sync, err
@@ -3735,7 +3740,7 @@ function driveStatusHTML(){
   var icon=driveStatus==="ok"?"☁️":driveStatus==="sync"?"⏳":driveStatus==="err"?"⚠️":"☁";
   var txt=driveStatus==="ok"?"Drive OK":driveStatus==="sync"?"Sync...":driveStatus==="err"?"Drive errore":"Drive off";
   if(driveStatus==="off")return '<div class="drive-status drive-off" onclick="driveLogin()">☁ Collega Drive</div>';
-  return '<div class="drive-status '+cls+'">'+icon+" "+txt+'</div>';
+  return '<div class="drive-status '+cls+'" title="Il backup sta nella cartella \u00ab'+DRIVE_FOLDER_NAME+'\u00bb del tuo Google Drive">'+icon+" "+txt+'</div>';
 }
 
 function updateDriveUI(){
@@ -3773,16 +3778,43 @@ function driveHeaders(){
   return{"Authorization":"Bearer "+driveToken,"Content-Type":"application/json"};
 }
 
-// Find backup file in Drive
-function driveFindFile(cb){
-  var q="name='"+DRIVE_FILE_NAME+"' and trashed=false";
-  fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+"&fields=files(id,modifiedTime)",{
+// rev 30: la cartella del gestionale (trovata o creata). cb(id) oppure cb(null) se non si riesce.
+function driveFindFolder(cb){
+  if(driveFolderId){cb(driveFolderId);return}
+  var q="name='"+DRIVE_FOLDER_NAME+"' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+"&fields=files(id)",{
     headers:driveHeaders()
   }).then(function(r){return r.json()}).then(function(d){
-    if(d.files&&d.files.length>0){
-      driveFileId=d.files[0].id;
-      cb(driveFileId);
-    }else{cb(null)}
+    if(d.files&&d.files.length>0){driveFolderId=d.files[0].id;cb(driveFolderId);return}
+    fetch("https://www.googleapis.com/drive/v3/files?fields=id",{
+      method:"POST",headers:driveHeaders(),
+      body:JSON.stringify({name:DRIVE_FOLDER_NAME,mimeType:"application/vnd.google-apps.folder"})
+    }).then(function(r){return r.json()}).then(function(f){
+      if(f&&f.id){driveFolderId=f.id;cb(driveFolderId)}else{cb(null)}
+    }).catch(function(e){console.log("Drive folder create error:",e);cb(null)});
+  }).catch(function(e){console.log("Drive folder find error:",e);cb(null)});
+}
+
+// Find backup file in Drive (rev 30: se e' fuori dalla cartella del gestionale, lo sposta dentro)
+function driveFindFile(cb){
+  var q="name='"+DRIVE_FILE_NAME+"' and trashed=false";
+  fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+"&fields=files(id,modifiedTime,parents)",{
+    headers:driveHeaders()
+  }).then(function(r){return r.json()}).then(function(d){
+    if(!(d.files&&d.files.length>0)){cb(null);return}
+    driveFindFolder(function(fid){
+      var scelto=d.files[0];
+      if(fid){for(var i=0;i<d.files.length;i++){if(d.files[i].parents&&d.files[i].parents.indexOf(fid)>=0){scelto=d.files[i];break}}}
+      driveFileId=scelto.id;
+      var gen=scelto.parents||[];
+      if(!fid||gen.indexOf(fid)>=0){cb(driveFileId);return}
+      fetch("https://www.googleapis.com/drive/v3/files/"+driveFileId+"?addParents="+encodeURIComponent(fid)+(gen.length?"&removeParents="+encodeURIComponent(gen.join(",")):"")+"&fields=id,parents",{
+        method:"PATCH",headers:driveHeaders(),body:"{}"
+      }).then(function(r){
+        if(r.ok)toast("Backup su Drive spostato nella cartella \u00ab"+DRIVE_FOLDER_NAME+"\u00bb","#1565c0");
+        cb(driveFileId);
+      }).catch(function(e){console.log("Drive move error:",e);cb(driveFileId)});
+    });
   }).catch(function(e){console.log("Drive find error:",e);cb(null)});
 }
 
@@ -3807,8 +3839,11 @@ function driveSave(){
         })}
       }).catch(function(e){console.log("Drive save error:",e);driveStatus="err";updateDriveUI()});
     }else{
-      // Create new file
+      // Create new file (rev 30: dentro la cartella del gestionale)
+      driveFindFolder(function(fid){
       var meta={name:DRIVE_FILE_NAME,mimeType:"application/json"};
+      if(fid)meta.parents=[fid];
+      else toast("\u26a0 Non riesco a creare la cartella \u00ab"+DRIVE_FOLDER_NAME+"\u00bb: il backup va nella radice del tuo Drive","#e65100");
       var form=new FormData();
       form.append("metadata",new Blob([JSON.stringify(meta)],{type:"application/json"}));
       form.append("file",new Blob([jsonData],{type:"application/json"}));
@@ -3820,6 +3855,7 @@ function driveSave(){
         if(d.id){driveFileId=d.id;driveStatus="ok";updateDriveUI();}
         else{driveStatus="err";updateDriveUI()}
       }).catch(function(e){console.log("Drive create error:",e);driveStatus="err";updateDriveUI()});
+      });
     }
   };
   
@@ -3937,16 +3973,25 @@ function doRecoveryDrive(){
       if(!fileId){alert("Nessun backup trovato su Google Drive.");driveLoad=origDriveLoad;return}
       fetch("https://www.googleapis.com/drive/v3/files/"+fileId+"?alt=media",{
         headers:{"Authorization":"Bearer "+driveToken}
-      }).then(function(r){return r.json()}).then(function(data){
-        if(Array.isArray(data)&&data.length>0){
-          A.d=data;
-          localStorage.setItem(LSK,JSON.stringify(data));
-          window._needsRecovery=false;
-          A.dirty=false;A.v="cover";A.modal=null;render();updateDriveUI();
-          toast("Dati recuperati da Drive! ("+data.length+" operatori)","#2e7d32");
-        }else{alert("File Drive vuoto o non valido.")}
+      }).then(function(r){return r.text()}).then(function(testo){
+        /* rev 30: il backup su Drive e' il pacchetto opoc-3 ({formato, operatori, modello, ...}); prima si accettava solo un elenco
+           e il recupero diceva sempre «File Drive vuoto o non valido.». Ora si legge come «Carica backup dal PC» (scartaSicuro). */
         driveStatus="ok";updateDriveUI();
         driveLoad=origDriveLoad;
+        var pk;
+        try{pk=scartaSicuro(testo);}catch(eS){alert("File Drive vuoto o non valido."+(eS&&eS.message?"\n"+eS.message:""));return;}
+        if(pk===undefined)return;
+        var foto=impFoto();
+        A.d=pk.operatori;
+        localStorage.setItem(LSK,JSON.stringify(pk.operatori));
+        var msgM="";
+        if(pk.modello&&pk.modello.b64){if(tplSet(pk.modello.nome||"modello.docx",pk.modello.b64))msgM=" + modello contratto";}
+        msgM+=ripristinaExtra(pk);
+        A.dirty=false;A.v="cover";A.modal=null;
+        try{render();}catch(eR){impRimetti(foto);try{showRecovery();}catch(eR2){}alert("Import annullato: con questi dati la pagina non si disegna ("+String(eR&&eR.message||eR)+"). Ho rimesso tutto com'era prima.");return;}
+        window._needsRecovery=false;
+        updateDriveUI();
+        toast("Dati recuperati da Drive! ("+pk.operatori.length+" operatori"+msgM+")","#2e7d32");
       }).catch(function(e){alert("Errore: "+e.message);driveLoad=origDriveLoad});
     });
   };
@@ -3977,7 +4022,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 29 \u00b7 04dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 30 \u00b7 05dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
