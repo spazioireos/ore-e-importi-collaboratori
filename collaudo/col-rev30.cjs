@@ -113,15 +113,32 @@ const toastTxt = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.
   const err = H.pg.__errori.filter(x => !/status of 500/.test(x));
   T('Z15 nessun errore di pagina (a parte il 500 simulato della cartella)', err.length === 0, err.join(' | '));
   await H.ctx.close();
-  /* 7: recupero da Drive dalla schermata di recupero (dati locali assenti) */
-  for (const cart of ['col29', 'col']) { const ctx = await K.contesto(br, { seed: seed('c30-r' + cart), ls: { spazioireos_opoc_pin: '123456' } }); await collegaDrive(ctx, D3);
+  /* 7: «Recupera da Google Drive» dalla schermata di recupero (dati locali assenti) */
+  async function recupera(cart, D, id) {
+    const ctx = await K.contesto(br, { seed: seed(id), ls: { spazioireos_opoc_pin: '123456' } }); await collegaDrive(ctx, D);
     const pr = await K.pagina(ctx); pr.__d = []; pr.on('dialog', d => { pr.__d.push(d.message()); d.accept().catch(() => {}); });
     await pr.goto(K.URL + cart + '/'); await pr.waitForSelector('#pinInput', { timeout: 15000 }); await pr.fill('#pinInput', '123456'); await pr.click('.pin-btn'); await K.attesa(800);
     const haRec = await pr.locator('.recovery-btn', { hasText: 'Recupera da Google Drive' }).count();
     if (haRec) { await pr.locator('.recovery-btn', { hasText: 'Recupera da Google Drive' }).click(); await K.attesa(1500); }
-    const n = await pr.evaluate(() => (A.d || []).length);
-    console.log('  info Z16 ' + cart + ': schermata di recupero ' + (haRec ? 'sì' : 'no') + ', collaboratori dopo «Recupera da Google Drive»: ' + n + ', avvisi: ' + (pr.__d || []).join(' | '));
-    await ctx.close(); }
+    const r = { haRec, n: await pr.evaluate(() => (A.d || []).length), ls: await pr.evaluate(() => localStorage.getItem('spazioireos_opoc')), vista: await pr.evaluate(() => A.v), avvisi: pr.__d.join(' | '), err: pr.__errori.slice(), toast: await toastTxt(pr) };
+    if (process.env.COL_PNG && cart === 'col' && id === 'c30-r') await pr.screenshot({ path: process.env.COL_PNG + '/col-rev30-recupero.png' });
+    await ctx.close(); return r;
+  }
+  { const v = await recupera('col29', D3, 'c30-r29');
+    T('Z16 rev 29: «Recupera da Google Drive» col backup di oggi dice «File Drive vuoto o non valido.» (difetto di prima)', v.haRec && v.n === 0 && /vuoto o non valido/.test(v.avvisi), v.avvisi);
+    const r = await recupera('col', D3, 'c30-r');
+    T('Z17 rev 30: recupera i 2 collaboratori dal backup nella cartella, li salva in questo browser e apre la copertina', r.haRec && r.n === 2 && /BIANCHI ANNA/.test(r.ls || '') && r.vista === 'cover' && /Dati recuperati da Drive! \(2 operatori/.test(r.toast), r.n + ' · ' + r.toast + ' · ' + r.avvisi);
+    T('Z18 nessun errore di pagina nel recupero', r.err.length === 0, r.err.join(' | '));
+    const Dv = nuovoDrive(); aggiungi(Dv, { name: FNAME, mimeType: 'application/json', content: JSON.stringify(OPS) });
+    const rv = await recupera('col', Dv, 'c30-rv');
+    T('Z19 backup su Drive nel formato vecchio (solo l\'elenco): si recupera ancora', rv.n === 2 && /BIANCHI ANNA/.test(rv.ls || ''), rv.n + ' · ' + rv.avvisi);
+    const Dr = nuovoDrive(); aggiungi(Dr, { name: FNAME, mimeType: 'application/json', content: '[1,2,3]' });
+    const rr = await recupera('col', Dr, 'c30-rr');
+    T('Z20 backup rotto su Drive: rifiutato con l\'avviso, niente scritto in questo browser', rr.n === 0 && !rr.ls && /vuoto o non valido/.test(rr.avvisi) && rr.err.length === 0, rr.avvisi + ' · ls=' + rr.ls);
+    const D0 = nuovoDrive();
+    const r0 = await recupera('col', D0, 'c30-r0');
+    T('Z21 nessun backup su Drive: «Nessun backup trovato su Google Drive.» come prima', /Nessun backup trovato su Google Drive/.test(r0.avvisi) && r0.n === 0, r0.avvisi);
+  }
   console.log(`\ncol-rev30: ${P} superati, ${F} falliti`);
   await br.close(); process.exit(F ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

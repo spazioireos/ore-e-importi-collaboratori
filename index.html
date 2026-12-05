@@ -3973,16 +3973,25 @@ function doRecoveryDrive(){
       if(!fileId){alert("Nessun backup trovato su Google Drive.");driveLoad=origDriveLoad;return}
       fetch("https://www.googleapis.com/drive/v3/files/"+fileId+"?alt=media",{
         headers:{"Authorization":"Bearer "+driveToken}
-      }).then(function(r){return r.json()}).then(function(data){
-        if(Array.isArray(data)&&data.length>0){
-          A.d=data;
-          localStorage.setItem(LSK,JSON.stringify(data));
-          window._needsRecovery=false;
-          A.dirty=false;A.v="cover";A.modal=null;render();updateDriveUI();
-          toast("Dati recuperati da Drive! ("+data.length+" operatori)","#2e7d32");
-        }else{alert("File Drive vuoto o non valido.")}
+      }).then(function(r){return r.text()}).then(function(testo){
+        /* rev 30: il backup su Drive e' il pacchetto opoc-3 ({formato, operatori, modello, ...}); prima si accettava solo un elenco
+           e il recupero diceva sempre «File Drive vuoto o non valido.». Ora si legge come «Carica backup dal PC» (scartaSicuro). */
         driveStatus="ok";updateDriveUI();
         driveLoad=origDriveLoad;
+        var pk;
+        try{pk=scartaSicuro(testo);}catch(eS){alert("File Drive vuoto o non valido."+(eS&&eS.message?"\n"+eS.message:""));return;}
+        if(pk===undefined)return;
+        var foto=impFoto();
+        A.d=pk.operatori;
+        localStorage.setItem(LSK,JSON.stringify(pk.operatori));
+        var msgM="";
+        if(pk.modello&&pk.modello.b64){if(tplSet(pk.modello.nome||"modello.docx",pk.modello.b64))msgM=" + modello contratto";}
+        msgM+=ripristinaExtra(pk);
+        A.dirty=false;A.v="cover";A.modal=null;
+        try{render();}catch(eR){impRimetti(foto);try{showRecovery();}catch(eR2){}alert("Import annullato: con questi dati la pagina non si disegna ("+String(eR&&eR.message||eR)+"). Ho rimesso tutto com'era prima.");return;}
+        window._needsRecovery=false;
+        updateDriveUI();
+        toast("Dati recuperati da Drive! ("+pk.operatori.length+" operatori"+msgM+")","#2e7d32");
       }).catch(function(e){alert("Errore: "+e.message);driveLoad=origDriveLoad});
     });
   };
