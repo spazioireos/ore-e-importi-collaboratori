@@ -70,3 +70,10 @@ attesa (targhetta e nome del file) ora si legge dal file dell'app.
   (regole del permesso `drive.file`): cartella creata, file nato dentro, file vecchio della radice spostato, secondo accesso senza doppioni, due file
   con lo stesso nome, cartella fatta a mano, cartella non creabile; «Recupera da Google Drive» corretto (pacchetto opoc-3, formato vecchio, file rotto,
   nessun backup). Confronto con la rev 29 in `/col29/`. `COL_PNG` salva le anteprime. **22/0**.
+
+## Collaudo integrato del 10/12/2026 (rev 31)
+
+Banco comune 8340: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1 non verificato (Google Drive) · `graf` 47 · `import2` 4 · `limiti` 7 ·
+`ts` 23 · `col-rev21` 53 + 1 informativo · `rev22` 25 · `rev25` 25 · `rev26` 15 · `rev27` 19 · `rev28` 10 · `rev29` 18 · `rev30` 22 → **392/0**.
+La rev 31 è provata da `rendicontazione-usoint/collaudo/interconnessioni/ic-04-b12-da-creare.cjs` 25/0. Dati veri (backup del 04/12, solo nello
+scratchpad): 151 anni, 344 liquidazioni, 0 differenze fra app e ricalcolo.
