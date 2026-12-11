@@ -78,7 +78,7 @@ Banco comune 8340: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1
 La rev 31 è provata da `rendicontazione-usoint/collaudo/interconnessioni/ic-04-b12-da-creare.cjs` 25/0. Dati veri (backup del 04/12, solo nello
 scratchpad): 151 anni, 344 liquidazioni, 0 differenze fra app e ricalcolo.
 
-## Rev 32 (11/12/2026, sul ramo di lavoro)
+## Rev 32 (11/12/2026, su `main` dall'11/12/2026)
 
 `col-rev32.cjs`: con Fogli ore collegato, l'avviso «⚠ Fogli ore: nessun operatore con il nome …» sulla riga «ORE EFFETTUATE» quando nessun account o
 riga light ha lo stesso nome; nessun avviso da scollegato, con la lettura caduta, per gli omonimi, per chi ha un account senza ore, per accento diverso.
