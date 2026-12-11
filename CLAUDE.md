@@ -10,7 +10,16 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 31 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 30). Prima: **rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 32 · 11dic26 — sul ramo di lavoro, da approvare** (su `main` la rev 31). Prima: **rev 31 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 30). Prima: **rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+- ⚠️ **rev 32 (11/12/2026, P2 dell'audit del 10/12, Christian: «sì per gli altri F e P»)**: con «☁ Fogli ore ✓» acceso, se in Fogli ore non c'è
+  **nessun operatore** con lo stesso nome della scheda (né un account worker/editor né una riga light, di qualunque anno; confronto con `foChiave`, quindi
+  accenti e apostrofo finale si equivalgono), sulla riga «ORE EFFETTUATE» compare in ambra (12,5px, `#b26a00`, classe `fo-nessuno`) «⚠ Fogli ore: nessun
+  operatore con il nome «NOME», quindi il «TS» non può comparire». Prima non compariva niente e non si distingueva «zero ore» da «nome scritto diverso».
+  `foCostruisciAnno` aggiunge `__noti` (chiavi di tutti gli account worker/editor e di tutte le righe light); `foSuggDi` torna `{nessuno:true}`.
+  **Non** compare: scollegato, con la lettura caduta, per gli omonimi («TS ?» come prima), per chi ha un account ma zero ore nell'anno. Solo lettura: nessun
+  dato, calcolo o scrittura cambia. ⚠️ Dicitura nuova, scritta da Claude: l'avviso e il suo suggerimento. **Provato**: `collaudo/col-rev32.cjs` **17/0**
+  (confronto con la rev 31 in `/col31/`, 1280 e 390px); batteria `col-a01-*`, `col-rev21…30` a zero falliti; interconnessioni `ic-01-b4` 13/0 (+ B4-09
+  parziale come sempre), `ic-04-b12` 25/0.
 - 🗂 **rev 31 (05/12/2026, Christian: «ho inserito un nome in anagrafica come collaboratore, ma non lo ritrovo nell'app Collaboratori» → «preparA le
   due modifiche del punto 3 per Collaboratori»)**: con «☁ Collega Fogli ore», in copertina (sotto la cadenza) il riquadro **«🗂 In Anagrafiche ci sono N persone
   segnate «Collaboratore» che qui non hanno ancora una scheda»** con un pulsante **«+ Crea scheda NOME»** per ciascuna (`anaDaCreare`, `anaDaCreareHTML`,
