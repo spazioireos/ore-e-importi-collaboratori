@@ -786,7 +786,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev32";
+var REV_FILE="rev33";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1033,9 +1033,97 @@ function cloneSvcs(op,prevYr){
   return out.length>0?out:[eSvc(pyd.default_rate||18)];
 }
 
+/* ===== Report Excel A4 (standard di Christian del 12/12/2026) — ES5, ExcelJS caricata solo quando serve ===== */
+var XA4_URL="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+var _xa4P=null;
+function xa4Carica(){
+  if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+  if(_xa4P)return _xa4P;
+  _xa4P=new Promise(function(ok,ko){var s=document.createElement("script");s.src=XA4_URL;s.onload=function(){window.ExcelJS?ok(window.ExcelJS):ko(new Error("ExcelJS non caricata"))};s.onerror=function(){_xa4P=null;ko(new Error("Non riesco a scaricare la libreria Excel: controlla la linea e riprova."))};document.head.appendChild(s)});
+  return _xa4P;
+}
+var XA4_FMT={testo:"@",ore:"#,##0.00",euro:"€ #,##0.00",perc:"0.00%",intero:"#,##0",data:"dd/mm/yy",dec3:"#,##0.000"};
+var XA4_COL={blu:"FF1F4E82",bluChiaro:"FFEAF1F9",alt:"FFF5F8FC",gruppo:"FFDCE7F5",subtot:"FFEEF3FA",tot:"FFFFF2C2",bordo:"FFB5C9E3",bordoTot:"FF1F4E82",tit:"FF0E3460",grigio:"FF475569"};
+/* opz: {file, titolo (F.titolo lo sostituisce nel suo foglio), sottotitolo, rif (data di riferimento), soggetto, fogli:[{nome, orient ("auto"|"portrait"|"landscape"), colonne:[{tit, larg, tipo, al}], righe:[{c:[...], t:"dato"|"gruppo"|"subtot"|"totale"|"nota"}], note:[testi]}]} */
+function xa4Report(opz){
+  return xa4Carica().then(function(EJ){
+    var wb=new EJ.Workbook();wb.creator="Christian";wb.lastModifiedBy="Christian";wb.company="Spazio Ireos Soc. Coop. Sociale";wb.title=opz.titolo||"";wb.subject=opz.soggetto||"";wb.created=new Date();wb.modified=new Date();
+    (opz.fogli||[]).forEach(function(F){xa4Foglio(wb,opz,F)});
+    return wb.xlsx.writeBuffer();
+  }).then(function(buf){
+    var blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=opz.file;document.body.appendChild(a);a.click();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},1500);
+    return true;
+  });
+}
+function xa4Nome(n){n=String(n||"Foglio").replace(/[\\\/\?\*\[\]:]/g," ").trim();return n.slice(0,31)||"Foglio"}
+function xa4Foglio(wb,opz,F){
+  var cols=F.colonne||[];var nc=Math.max(1,cols.length);
+  var largTot=0;cols.forEach(function(c){largTot+=(c.larg||12)});
+  var orient=F.orient&&F.orient!=="auto"?F.orient:(largTot>110?"landscape":"portrait");
+  var ws=wb.addWorksheet(xa4Nome(F.nome),{properties:{defaultRowHeight:16},views:[{state:"frozen",ySplit:0,showGridLines:false}]});
+  ws.pageSetup={paperSize:9,orientation:orient,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:0.4,right:0.4,top:0.55,bottom:0.6,header:0.25,footer:0.3}};
+  ws.headerFooter={oddFooter:"&L&8Spazio Ireos Soc. Coop. Sociale — "+String(opz.titolo||"").replace(/&/g,"&&")+"&R&8Pagina &P di &N",evenFooter:"&L&8Spazio Ireos Soc. Coop. Sociale&R&8Pagina &P di &N"};
+  cols.forEach(function(c,i){ws.getColumn(i+1).width=c.larg||12});
+  var r=1;
+  var tit=ws.getRow(r);tit.getCell(1).value=F.titolo||opz.titolo||"";   /* titolo proprio del foglio, se c'è */tit.getCell(1).font={name:"Calibri",size:15,bold:true,color:{argb:XA4_COL.tit}};tit.height=22;ws.mergeCells(r,1,r,nc);r++;
+  if(F.sottotitolo||opz.sottotitolo){var st=ws.getRow(r);st.getCell(1).value=F.sottotitolo||opz.sottotitolo;st.getCell(1).font={name:"Calibri",size:11,bold:true,color:{argb:XA4_COL.blu}};st.getCell(1).alignment={wrapText:true,vertical:"top"};st.height=Math.max(16,15*Math.ceil(String(F.sottotitolo||opz.sottotitolo).length/Math.max(40,largTot*1.05)));ws.mergeCells(r,1,r,nc);r++}
+  var info=ws.getRow(r);info.getCell(1).value=(opz.rif?opz.rif+" · ":"")+"Spazio Ireos Soc. Coop. Sociale · creato il "+xa4Oggi();info.getCell(1).font={name:"Calibri",size:9,italic:true,color:{argb:XA4_COL.grigio}};ws.mergeCells(r,1,r,nc);r++;
+  r++;
+  var hr=r;var hrow=ws.getRow(r);
+  cols.forEach(function(c,i){var cell=hrow.getCell(i+1);cell.value=c.tit;cell.font={name:"Calibri",size:10,bold:true,color:{argb:"FFFFFFFF"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:XA4_COL.blu}};cell.alignment={horizontal:"center",vertical:"middle",wrapText:true};cell.border=xa4Bordi(XA4_COL.blu)});
+  hrow.height=Math.max(20,14*xa4Righe(cols));
+  ws.views=[{state:"frozen",ySplit:hr,showGridLines:false}];
+  ws.pageSetup.printTitlesRow=hr+":"+hr;
+  r++;var alt=0;
+  (F.righe||[]).forEach(function(R){
+    var row=ws.getRow(r);var t=R.t||"dato";
+    if(R.salto&&r>hr+1){try{ws.getRow(r-1).addPageBreak()}catch(e){}}   /* rev 38: nuova pagina prima di questa riga */
+    var fill=null;if(t==="dato"){fill=R.fondo||((alt%2)?XA4_COL.alt:null);alt++}else if(t==="gruppo")fill=XA4_COL.gruppo;else if(t==="subtot")fill=XA4_COL.subtot;else if(t==="totale")fill=XA4_COL.tot;else alt=0;
+    if(t==="gruppo"||t==="totale"||t==="subtot")alt=0;
+    for(var i=0;i<nc;i++){var c=cols[i]||{};var v=R.c[i];var cell=row.getCell(i+1);
+      if(v===undefined||v===null||v==="")cell.value=null;else cell.value=v;
+      var tipo=c.tipo||"testo";
+      if((typeof v==="number"||v instanceof Date)&&XA4_FMT[tipo])cell.numFmt=XA4_FMT[tipo];   /* le date vere prendono gg/mm/aa */
+      cell.font={name:"Calibri",size:(F.compatta?9:10),bold:(t!=="dato"&&t!=="nota"),italic:(t==="nota"),color:{argb:t==="totale"?"FF3A2E00":(t==="nota"?XA4_COL.grigio:"FF111111")}};
+      cell.alignment=(t!=="dato"&&!R.unisciDa&&typeof v==="string")?{vertical:"middle",wrapText:false,horizontal:"left"}:{vertical:"top",wrapText:(tipo==="testo"),horizontal:c.al||((tipo==="testo")?"left":"right")};   /* rev 38: le scritte di gruppi e totali a sinistra, su una riga */
+      if(fill)cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}};
+      cell.border=(t==="totale")?{top:{style:"medium",color:{argb:XA4_COL.bordoTot}},bottom:{style:"medium",color:{argb:XA4_COL.bordoTot}},left:{style:"thin",color:{argb:XA4_COL.bordo}},right:{style:"thin",color:{argb:XA4_COL.bordo}}}:xa4Bordi(XA4_COL.bordo);
+    }
+    if((t==="gruppo"||t==="subtot")&&R.unisci){ws.mergeCells(r,1,r,nc)}
+    if(F.compatta&&t==="dato")row.height=13;
+    if(R.unisciDa&&R.unisciDa<nc){var lw=0;for(var u=R.unisciDa-1;u<nc;u++)lw+=(cols[u]&&cols[u].larg)||12;ws.mergeCells(r,R.unisciDa,r,nc);row.getCell(R.unisciDa).alignment={vertical:"top",wrapText:true,horizontal:"left"};row.height=Math.max(15,13.5*Math.ceil(String(R.c[R.unisciDa-1]||"").length/Math.max(20,lw*1.05)))}   /* testo lungo su più colonne (Collaboratori rev 33) */   /* rev 38: righe basse per i fogli lunghi (Backup) */
+    r++;
+  });
+  if(F.note&&F.note.length){r++;F.note.forEach(function(n){var nr=ws.getRow(r);nr.getCell(1).value=n;nr.getCell(1).font={name:"Calibri",size:9,italic:true,color:{argb:XA4_COL.grigio}};nr.getCell(1).alignment={wrapText:true,vertical:"top"};ws.mergeCells(r,1,r,nc);nr.height=Math.max(14,13*Math.ceil(String(n).length/Math.max(40,largTot*1.1)));r++})}
+  ws.pageSetup.printArea="A1:"+xa4Lettera(nc)+(r-1);
+  return ws;
+}
+function xa4Righe(cols){var m=1;cols.forEach(function(c){var w=Math.max(4,(c.larg||12)-1);var n=Math.ceil(String(c.tit||"").length/w);if(n>m)m=n});return Math.min(m,4)}
+function xa4Bordi(col){var b={style:"thin",color:{argb:col}};return {top:b,left:b,bottom:b,right:b}}
+function xa4Lettera(n){var s="";while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function xa4Oggi(){var d=new Date();function p(n){return (n<10?"0":"")+n}return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(-2)}   /* gg/mm/aa: kng di Christian, punto 8 */
+/* ===== fine Report Excel A4 ===== */
+
+/* rev 33 (12/12/2026, Christian: «3, tutto» e «Parti»): i cinque Excel nello standard A4 del §10.9 (ExcelJS, modulo xa4).
+   Numeri veri, importi in € con due decimali, date in gg/mm/aa. Stessi numeri di prima. */
+var XC_CF="C.F./P.IVA 06314390961";
+var XC_MESI=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+function xcRif(){return XC_CF+" · Dati al "+xa4Oggi()}
+/* data «gg/mm/aaaa» -> data vera (gg/mm/aa nel file); se non è una data resta il testo */
+function xcData(s){if(s===null||s===undefined||s==="")return null;var d=(s instanceof Date)?s:parseDT(String(s).trim());if(!d)return String(s);return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))}
+/* numero scritto all'italiana («1.234,56», «18,50», «18.5») -> numero; se non è un numero resta il testo */
+function xcNum(v){if(v===null||v===undefined||v==="")return null;if(typeof v==="number")return isFinite(v)?v:null;var s=String(v).replace(/\s|€/g,"");
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"").replace(",",".");else if(/^-?\d+,\d+$/.test(s))s=s.replace(",",".");
+  if(/^-?\d+(\.\d+)?$/.test(s))return parseFloat(s);return String(v)}
+function xcZ(v){return v?v:null}   /* mese a zero = cella vuota */
+function xcFatto(msg){return function(){toast(msg,"#1b5e20")}}
+function xcErr(e){toast("Errore Excel: "+(e&&e.message?e.message:e),"#c62828")}
+function xcEur(v){var n=R2(v);var s=Math.abs(n).toFixed(2).split(".");return (n<0?"-":"")+"€ "+s[0].replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+s[1]}
+
 // EXCEL
 function exportCreditoProgetto(){
-  if(typeof XLSX==="undefined"){alert("Libreria Excel in caricamento, riprova tra qualche secondo.");return;}
   try{
   // Credito aperto = secchi residui dell'ULTIMO anno di ciascun operatore
   var mappa={};var dett=[];
@@ -1055,81 +1143,81 @@ function exportCreditoProgetto(){
   }
   var keys=Object.keys(mappa);
   keys.sort(function(a,b){return (mappa[b].eurPos-mappa[b].eurNeg)-(mappa[a].eurPos-mappa[a].eurNeg)});
-  var wb=XLSX.utils.book_new();wb.Props={Author:"Christian",Title:"Credito per progetto"};
-  // Foglio 1: riepilogo per progetto, positivi e negativi NON compensati
-  var r1=[["CREDITO RESIDUO PER PROGETTO"],
-    ["Spazio Ireos soc. Cooperativa sociale - C.F./P.IVA 06314390961"],
-    ["Positivi e negativi esposti separatamente, non compensati"],[],
-    ["Progetto","\u20ac/h","Oper. a credito","Ore a credito","Euro a credito","Oper. a debito","Ore a debito","Euro a debito","Netto ore","Netto euro"]];
-  var tOP=0,tEP=0,tON=0,tEN=0;
+  var r1=[];var tOP=0,tEP=0,tON=0,tEN=0;
   for(var k=0;k<keys.length;k++){
     var m=mappa[keys[k]];
     tOP+=m.orePos;tEP+=m.eurPos;tON+=m.oreNeg;tEN+=m.eurNeg;
-    r1.push([m.nome,m.tar,m.nPos,rM(m.orePos),rM(m.eurPos),m.nNeg,rM(m.oreNeg),rM(m.eurNeg),rM(m.orePos+m.oreNeg),rM(m.eurPos+m.eurNeg)]);
+    r1.push({c:[m.nome,m.tar,m.nPos,rM(m.orePos),rM(m.eurPos),m.nNeg,rM(m.oreNeg),rM(m.eurNeg),rM(m.orePos+m.oreNeg),rM(m.eurPos+m.eurNeg)]});
   }
-  r1.push([]);
-  r1.push(["TOTALE","","",rM(tOP),rM(tEP),"",rM(tON),rM(tEN),rM(tOP+tON),rM(tEP+tEN)]);
-  r1.push([]);
-  r1.push(["Esposizione lorda a credito (quanto si deve):","",""," ",rM(tEP)]);
-  r1.push(["Esposizione lorda a debito (gia liquidato in piu):","",""," ",rM(tEN)]);
-  r1.push(["Saldo netto:","",""," ",rM(tEP+tEN)]);
-  var ws1=XLSX.utils.aoa_to_sheet(r1);
-  ws1['!cols']=[{wch:38},{wch:8},{wch:14},{wch:13},{wch:14},{wch:13},{wch:12},{wch:13},{wch:11},{wch:12}];
-  XLSX.utils.book_append_sheet(wb,ws1,"Credito per progetto");
-  // Foglio 2: dettaglio operatore per operatore
-  var r2=[["DETTAGLIO PER OPERATORE"],["Spazio Ireos soc. Cooperativa sociale"],[],
-    ["Progetto","\u20ac/h","Operatore","Foglio","Ultimo anno","Ore","Euro","Nota"]];
+  r1.push({t:"totale",c:["TOTALE",null,null,rM(tOP),rM(tEP),null,rM(tON),rM(tEN),rM(tOP+tON),rM(tEP+tEN)]});
+  r1.push({t:"subtot",c:["Esposizione lorda a credito (quanto si deve):",null,null,null,rM(tEP)]});
+  r1.push({t:"subtot",c:["Esposizione lorda a debito (gia liquidato in piu):",null,null,null,rM(tEN)]});
+  r1.push({t:"subtot",c:["Saldo netto:",null,null,null,rM(tEP+tEN)]});
   dett.sort(function(a,b){if(a[0]<b[0])return -1;if(a[0]>b[0])return 1;return b[6]-a[6]});
-  for(var q=0;q<dett.length;q++)r2.push(dett[q]);
-  var ws2=XLSX.utils.aoa_to_sheet(r2);
-  ws2['!cols']=[{wch:38},{wch:8},{wch:32},{wch:16},{wch:11},{wch:10},{wch:11},{wch:11}];
-  XLSX.utils.book_append_sheet(wb,ws2,"Dettaglio operatori");
-  var dt=new Date();var p2=function(n){return n<10?"0"+n:""+n};
-  XLSX.writeFile(wb,nomeFile("Spazio Ireos Credito per progetto","xlsx"));
-  toast("Report credito per progetto scaricato","#2e7d32");
+  var r2=[];for(var q=0;q<dett.length;q++){var dq=dett[q];r2.push({c:dq,fondo:dq[7]?"FFFDECEC":null})}
+  xa4Report({file:nomeFile("Spazio Ireos Credito per progetto","xlsx"),titolo:"CREDITO RESIDUO PER PROGETTO",soggetto:"Credito per progetto",rif:xcRif(),
+    fogli:[
+      {nome:"Credito per progetto",sottotitolo:"Positivi e negativi esposti separatamente, non compensati",
+       colonne:[{tit:"Progetto",larg:32},{tit:"€/h",larg:8,tipo:"euro"},{tit:"Oper. a credito",larg:9,tipo:"intero",al:"center"},{tit:"Ore a credito",larg:9,tipo:"ore"},{tit:"Euro a credito",larg:12,tipo:"euro"},
+                {tit:"Oper. a debito",larg:9,tipo:"intero",al:"center"},{tit:"Ore a debito",larg:9,tipo:"ore"},{tit:"Euro a debito",larg:12,tipo:"euro"},{tit:"Netto ore",larg:9,tipo:"ore"},{tit:"Netto euro",larg:12,tipo:"euro"}],
+       righe:r1},
+      {nome:"Dettaglio operatori",titolo:"DETTAGLIO PER OPERATORE",sottotitolo:"Credito residuo dell'ultimo anno di ogni operatore, per progetto",
+       colonne:[{tit:"Progetto",larg:30},{tit:"€/h",larg:8,tipo:"euro"},{tit:"Operatore",larg:24},{tit:"Foglio",larg:12},{tit:"Ultimo anno",larg:7,al:"center"},{tit:"Ore",larg:8,tipo:"ore"},{tit:"Euro",larg:11,tipo:"euro"},{tit:"Nota",larg:10,al:"center"}],
+       righe:r2,note:["In rosa le righe a debito (l'operatore ha ricevuto più di quanto maturato)."]}
+    ]}).then(xcFatto("Report credito per progetto scaricato"),xcErr);
   }catch(e){toast("Errore report: "+e.message,"#c62828")}
 }
 function exportYear(yr){
-  if(typeof XLSX==="undefined"){alert("Libreria Excel in caricamento, riprova tra qualche secondo.");return;}
-  var wb=XLSX.utils.book_new();wb.Props={Author:"Christian",Title:"Operatori occasionali"};
-  var r1=[["RIEPILOGO OPERATORI OCCASIONALI - ANNO "+yr],["Spazio Ireos soc. Cooperativa sociale - C.F./P.IVA 06314390961"],[],
-    ["N.","Operatore","Foglio","Res.Ore "+(parseInt(yr)-1),"Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic","Tot.Ore","Imp.Maturato","Ore Liq.","Lordo","Rit.20%","Netto","Ore Residue","Imp.Residuo"]];
-  var n=0;
+  try{
+  var prec=parseInt(yr,10)-1;
+  var c1=[{tit:"N.",larg:4,tipo:"intero",al:"center"},{tit:"Operatore",larg:24},{tit:"Foglio",larg:12},{tit:"Res.Ore "+prec,larg:8,tipo:"ore"}];
+  for(var mm=0;mm<12;mm++)c1.push({tit:XC_MESI[mm],larg:7,tipo:"ore"});
+  c1.push({tit:"Tot.Ore",larg:8.5,tipo:"ore"});
+  var c2=[{tit:"N.",larg:4,tipo:"intero",al:"center"},{tit:"Operatore",larg:24},{tit:"Foglio",larg:12},{tit:"Tot.Ore",larg:8.5,tipo:"ore"},{tit:"Imp.Maturato",larg:12,tipo:"euro"},
+          {tit:"Ore Liq.",larg:8.5,tipo:"ore"},{tit:"Lordo",larg:12,tipo:"euro"},{tit:"Rit.20%",larg:11,tipo:"euro"},{tit:"Netto",larg:12,tipo:"euro"},{tit:"Ore Residue",larg:9,tipo:"ore"},{tit:"Imp.Residuo",larg:12,tipo:"euro"}];
+  var r1=[],r2=[],n=0,t1=[],t2=[];for(var z=0;z<17;z++)t1.push(0);for(var z2=0;z2<8;z2++)t2.push(0);
   for(var i=0;i<A.d.length;i++){
     var op=A.d[i];if(!op.years[yr])continue;n++;var co=compOre(op,yr);var cl=compLiq(op,yr);
-    var row=[n,op.name,op.sheet,co.totHRes];for(var m=0;m<12;m++)row.push(co.oM[m]);
-    row.push(co.totH,co.totImp,cl.totHLiq,cl.totLordo,cl.totRit,cl.totNetto,cl.oreRes,cl.impRes);r1.push(row);
+    var row=[n,op.name,op.sheet,co.totHRes];t1[0]+=co.totHRes;for(var m=0;m<12;m++){row.push(xcZ(co.oM[m]));t1[m+1]+=(co.oM[m]||0)}
+    row.push(co.totH);t1[13]+=co.totH;r1.push({c:row});
+    var v2=[co.totH,co.totImp,cl.totHLiq,cl.totLordo,cl.totRit,cl.totNetto,cl.oreRes,cl.impRes];
+    for(var w=0;w<8;w++)t2[w]+=(v2[w]||0);
+    r2.push({c:[n,op.name,op.sheet].concat(v2)});
   }
-  if(n>0){var tR=["","TOTALI","",""];for(var col=4;col<r1[4].length;col++){var sum=0;for(var r=4;r<r1.length;r++){var v=r1[r][col];if(typeof v==='number')sum+=v}tR.push(sum)}r1.push([]);r1.push(tR)}
-  var ws1=XLSX.utils.aoa_to_sheet(r1);ws1['!cols']=[{wch:4},{wch:32},{wch:16},{wch:8},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6},{wch:8},{wch:12},{wch:8},{wch:12},{wch:12},{wch:12},{wch:10},{wch:12}];
-  XLSX.utils.book_append_sheet(wb,ws1,"Riepilogo "+yr);
-  var r2=[["REGISTRO LIQUIDAZIONI - ANNO "+yr],["Spazio Ireos soc. Cooperativa sociale"],[],
-    ["N.","Operatore","Data Pag.","Ore Liq.","\u20ac/h","Lordo","Rit.20%","Netto","Rimborso","Attribuzione","Ore Res.","Imp.Res."]];
-  var dn=0;
-  for(var i=0;i<A.d.length;i++){
-    var op=A.d[i];if(!op.years[yr])continue;dn++;var cl=compLiq(op,yr);
-    for(var p=0;p<cl.rows.length;p++){var pr=cl.rows[p];r2.push([dn,op.name,pr.date,pr.hours,pr.rate,pr.lordo,pr.rit,pr.netto,pr.rimborso?"S\u00cc":"",pr.attrib||"",pr.balH,pr.balImp])}
-    r2.push(["",op.name+" - SALDO","","","",cl.totLordo,cl.totRit,cl.totNetto,cl.totRimborso>0?cl.totRimborso:"","",cl.oreRes,cl.impRes]);r2.push([]);
+  if(n>0){var tr=[null,"TOTALI",null];for(var a1=0;a1<14;a1++)tr.push(a1>0&&a1<13?xcZ(rM(t1[a1])):rM(t1[a1]));r1.push({t:"totale",c:tr});
+    var tr2=[null,"TOTALI",null];for(var a2=0;a2<8;a2++)tr2.push(rM(t2[a2]));r2.push({t:"totale",c:tr2})}
+  var r3=[],dn=0;
+  for(var i3=0;i3<A.d.length;i3++){
+    var op3=A.d[i3];if(!op3.years[yr])continue;dn++;var cl3=compLiq(op3,yr);
+    for(var p=0;p<cl3.rows.length;p++){var pr=cl3.rows[p];r3.push({c:[dn,op3.name,xcData(pr.date),xcNum(pr.hours),xcNum(pr.rate),pr.lordo,pr.rit,pr.netto,pr.rimborso?"SÌ":"",pr.attrib||"",pr.balH,pr.balImp]})}
+    r3.push({t:"subtot",c:[null,op3.name+" - SALDO",null,null,null,cl3.totLordo,cl3.totRit,cl3.totNetto,cl3.totRimborso>0?cl3.totRimborso:null,null,cl3.oreRes,cl3.impRes]});
   }
-  var ws2=XLSX.utils.aoa_to_sheet(r2);ws2['!cols']=[{wch:4},{wch:32},{wch:14},{wch:8},{wch:8},{wch:12},{wch:12},{wch:12},{wch:18},{wch:10},{wch:12}];
-  XLSX.utils.book_append_sheet(wb,ws2,"Liquidazioni "+yr);
-  var r3=[["DATI PER CERTIFICAZIONI - ANNO "+yr],["Spazio Ireos soc. Cooperativa sociale - C.F./P.IVA 06314390961"],[],
-    ["N.","Cognome e Nome","Tot.Ore Liq.","Lordo Liq.","Ritenuta 20%","Netto Liq.","Ore Residue","Imp.Residuo"]];
-  var cn=0;
-  for(var i=0;i<A.d.length;i++){
-    var op=A.d[i];if(!op.years[yr])continue;var co=compOre(op,yr);var cl=compLiq(op,yr);
-    if(cl.totHLiq===0&&co.totH===0)continue;cn++;
-    r3.push([cn,op.name,cl.totHLiq,cl.totLordo,cl.totRit,cl.totNetto,cl.oreRes,cl.impRes]);
+  var r4=[],cn=0,t4=[0,0,0,0,0,0];
+  for(var i4=0;i4<A.d.length;i4++){
+    var op4=A.d[i4];if(!op4.years[yr])continue;var co4=compOre(op4,yr);var cl4=compLiq(op4,yr);
+    if(cl4.totHLiq===0&&co4.totH===0)continue;cn++;
+    var v4=[cl4.totHLiq,cl4.totLordo,cl4.totRit,cl4.totNetto,cl4.oreRes,cl4.impRes];for(var w4=0;w4<6;w4++)t4[w4]+=(v4[w4]||0);
+    r4.push({c:[cn,op4.name].concat(v4)});
   }
-  if(cn>0){var t3=["","TOTALI"];for(var col=2;col<r3[4].length;col++){var sum=0;for(var r=4;r<r3.length;r++){var v=r3[r][col];if(typeof v==='number')sum+=v}t3.push(sum)}r3.push([]);r3.push(t3)}
-  var ws3=XLSX.utils.aoa_to_sheet(r3);ws3['!cols']=[{wch:4},{wch:35},{wch:12},{wch:14},{wch:14},{wch:14},{wch:10},{wch:14}];
-  XLSX.utils.book_append_sheet(wb,ws3,"Certificazioni "+yr);
-  XLSX.writeFile(wb,nomeFile("Spazio Ireos Operatori occasionali "+yr,"xlsx"));toast("Excel "+yr+" scaricato!","#1b5e20");
+  if(cn>0){var tr4=[null,"TOTALI"];for(var a4=0;a4<6;a4++)tr4.push(rM(t4[a4]));r4.push({t:"totale",c:tr4})}
+  var tit="RIEPILOGO OPERATORI OCCASIONALI - ANNO "+yr;
+  xa4Report({file:nomeFile("Spazio Ireos Operatori occasionali "+yr,"xlsx"),titolo:tit,soggetto:"Operatori occasionali",rif:xcRif(),
+    fogli:[
+      {nome:"Riepilogo "+yr,sottotitolo:"Ore per mese",colonne:c1,righe:r1,note:["Ore in ore e centesimi. Le celle vuote sono mesi senza ore. «Res.Ore "+prec+"» = ore residue riportate dall'anno prima."]},
+      {nome:"Compensi "+yr,sottotitolo:"Compensi, liquidazioni e residui",colonne:c2,righe:r2},
+      {nome:"Liquidazioni "+yr,titolo:"REGISTRO LIQUIDAZIONI - ANNO "+yr,
+       colonne:[{tit:"N.",larg:4,tipo:"intero",al:"center"},{tit:"Operatore",larg:24},{tit:"Data Pag.",larg:9,tipo:"data",al:"center"},{tit:"Ore Liq.",larg:8,tipo:"ore"},{tit:"€/h",larg:8,tipo:"euro"},
+                {tit:"Lordo",larg:11,tipo:"euro"},{tit:"Rit.20%",larg:10,tipo:"euro"},{tit:"Netto",larg:11,tipo:"euro"},{tit:"Rimborso",larg:11,tipo:"euro"},{tit:"Attribuzione",larg:20},{tit:"Ore Res.",larg:8,tipo:"ore"},{tit:"Imp.Res.",larg:11,tipo:"euro"}],
+       righe:r3},
+      {nome:"Certificazioni "+yr,titolo:"DATI PER CERTIFICAZIONI - ANNO "+yr,
+       colonne:[{tit:"N.",larg:4,tipo:"intero",al:"center"},{tit:"Cognome e Nome",larg:30},{tit:"Tot.Ore Liq.",larg:9,tipo:"ore"},{tit:"Lordo Liq.",larg:12,tipo:"euro"},{tit:"Ritenuta 20%",larg:12,tipo:"euro"},{tit:"Netto Liq.",larg:12,tipo:"euro"},{tit:"Ore Residue",larg:9,tipo:"ore"},{tit:"Imp.Residuo",larg:12,tipo:"euro"}],
+       righe:r4}
+    ]}).then(xcFatto("Excel "+yr+" scaricato!"),xcErr);
+  }catch(e){xcErr(e)}
 }
 
 // ADMIN REPORT: liquidations by date
 function exportByDate(from,to){
-  if(typeof XLSX==="undefined"){alert("Libreria Excel in caricamento, riprova.");return;}
   var fromKey=dtKey(from);var toKey=dtKey(to);
   if(!fromKey||!toKey){alert("Date non valide. Usa formato gg/mm/aaaa");return;}
   var rows=[];
@@ -1152,22 +1240,22 @@ function exportByDate(from,to){
   }
   rows.sort(function(a,b){if(a.dtKey!==b.dtKey)return a.dtKey<b.dtKey?-1:1;return a.name<b.name?-1:1});
   var title=fromKey===toKey?("REPORT LIQUIDAZIONI DEL "+from):("REPORT LIQUIDAZIONI DAL "+from+" AL "+to);
-  var aoa=[[title],["Spazio Ireos soc. Cooperativa sociale - C.F./P.IVA 06314390961"],[],
-    ["N.","Data pag.","Operatore","Foglio","Anno","Ore","\u20ac/h","Lordo","Ritenuta 20%","Netto","Rimborso","Attribuzione"]];
+  var righe=[];
   var totH=0,totL=0,totR=0,totN=0;
   for(var r=0;r<rows.length;r++){
     var rr=rows[r];
-    aoa.push([r+1,rr.date,rr.name,rr.sheet,rr.year,rr.hours,rr.rate,rr.lordo,rr.rit,rr.netto,rr.rimborso?"S\u00cc":"",rr.attrib]);
+    righe.push({c:[r+1,xcData(rr.date),rr.name,rr.sheet,String(rr.year),rr.hours,rr.rate,rr.lordo,rr.rit,rr.netto,rr.rimborso?"SÌ":"",rr.attrib]});
     totH+=rr.hours;totL+=rr.lordo;totR+=rr.rit;totN+=rr.netto;
   }
-  if(rows.length>0){aoa.push([]);aoa.push(["","","TOTALI ("+rows.length+" liquidazioni)","","",rM(totH),"",rM(totL),rM(totR),rM(totN),"",""]);}
-  else{aoa.push([]);aoa.push(["","","Nessuna liquidazione trovata nel periodo"]);}
-  var ws=XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"]=[{wch:4},{wch:13},{wch:32},{wch:16},{wch:6},{wch:8},{wch:8},{wch:12},{wch:12},{wch:12},{wch:22}];
-  var wb=XLSX.utils.book_new();wb.Props={Author:"Christian",Title:"Report liquidazioni"};XLSX.utils.book_append_sheet(wb,ws,"Report liquidazioni");
+  if(rows.length>0)righe.push({t:"totale",c:[null,null,"TOTALI ("+rows.length+" liquidazioni)",null,null,rM(totH),null,rM(totL),rM(totR),rM(totN),null,null]});
   var fn=nomeFile("Spazio Ireos Report liquidazioni "+String(from).replace(/\//g,"-")+(fromKey!==toKey?" al "+String(to).replace(/\//g,"-"):""),"xlsx");
-  XLSX.writeFile(wb,fn);
-  toast("Report scaricato ("+rows.length+" righe)","#1b5e20");
+  try{
+  xa4Report({file:fn,titolo:title,soggetto:"Report liquidazioni",rif:xcRif(),
+    fogli:[{nome:"Report liquidazioni",
+      colonne:[{tit:"N.",larg:4,tipo:"intero",al:"center"},{tit:"Data pag.",larg:9,tipo:"data",al:"center"},{tit:"Operatore",larg:24},{tit:"Foglio",larg:12},{tit:"Anno",larg:6,al:"center"},{tit:"Ore",larg:8,tipo:"ore"},{tit:"€/h",larg:8,tipo:"euro"},
+               {tit:"Lordo",larg:11,tipo:"euro"},{tit:"Ritenuta 20%",larg:11,tipo:"euro"},{tit:"Netto",larg:11,tipo:"euro"},{tit:"Rimborso",larg:9,al:"center"},{tit:"Attribuzione",larg:20}],
+      righe:righe,note:rows.length?[]:["Nessuna liquidazione trovata nel periodo"]}]}).then(xcFatto("Report scaricato ("+rows.length+" righe)"),xcErr);
+  }catch(e){xcErr(e)}
 }
 
 // RENDER
@@ -1287,37 +1375,42 @@ function rAnagList(){
   h+='</tbody></table></div>';
   return h;
 }
+/* rev 33: Riepilogo anagrafiche in due fogli stampabili in A4 (prima un foglio solo di 31 colonne, illeggibile su una pagina) */
+function xcUnisci(arr){var o=[];for(var i=0;i<arr.length;i++){var v=String(arr[i]==null?"":arr[i]).trim();if(v)o.push(v)}return o.join(" · ")}
 function exportAnagExcel(){
-  if(typeof XLSX==="undefined"){alert("Libreria Excel in caricamento, riprova tra qualche secondo.");return}
   try{
-    var head=["Operatore","N. atto","Tipo atto"];
-    for(var p=0;p<PERS_FIELDS.length;p++)head.push(PERS_FIELDS[p][1]);
-    for(var q=1;q<ATTO_FIELDS.length;q++)head.push(ATTO_FIELDS[q][1]);
-    var rows=[["RIEPILOGO ANAGRAFICHE E ATTI CONTRATTUALI"],
-      ["Spazio Ireos soc. Cooperativa sociale - C.F./P.IVA 06314390961"],
-      ["Una riga per ogni atto contrattuale"],[],head];
     var ordine=[];for(var i=0;i<A.d.length;i++)ordine.push(i);
     ordine.sort(function(a,b){var na=(A.d[a].name||"").toLowerCase();var nb=(A.d[b].name||"").toLowerCase();return na<nb?-1:na>nb?1:0});
+    var r1=[],r2=[];
     for(var z=0;z<ordine.length;z++){
-      var idx=ordine[z];var op=A.d[idx];var an=op.anag||{};
+      var op=A.d[ordine[z]];var an=op.anag||{};
+      var cn=String((an.cognome||"")+" "+(an.nome||"")).replace(/\s+/g," ").trim();
+      var nomeCella=op.name+((cn&&cn.toUpperCase()!==String(op.name||"").replace(/\s+/g," ").trim().toUpperCase())?"\n(anagrafica: "+cn+")":"");
+      r1.push({c:[nomeCella,an.sesso||"",xcData(an.dataNascita),an.luogoNascita||"",an.cf||"",an.email||"",
+        xcUnisci([an.indRes,xcUnisci([an.capRes,an.luogoRes]).replace(" · "," ")]),xcUnisci([an.indDom,xcUnisci([an.capDom,an.luogoDom]).replace(" · "," ")])]});
       var atti=(an.atti&&an.atti.length)?an.atti:[null];
       for(var a=0;a<atti.length;a++){
         var at=atti[a]||{};
-        var r=[op.name,(atti[a]?(a+1):""),at.tipoAtto||""];
-        for(var p2=0;p2<PERS_FIELDS.length;p2++)r.push(an[PERS_FIELDS[p2][0]]||"");
-        for(var q2=1;q2<ATTO_FIELDS.length;q2++)r.push(at[ATTO_FIELDS[q2][0]]||"");
-        rows.push(r);
+        r2.push({c:[op.name,(atti[a]?(a+1):null),at.tipoAtto||"",at.qualifica||"",xcUnisci([at.tipoAmbito,at.struttura,at.comuneIndirizzo]),
+          xcData(at.dataContratto),xcData(at.dataAvvio),xcData(at.dataConclusione),xcData(at.dataProrogaTacita),xcNum(at.monteOreTot),xcNum(at.importoOC),at.corpoOrario||""]});
+        var pn=xcNum(at.importoPenale);
+        var altro=xcUnisci([at.cadenzamento?"Cadenzamento pagamento: "+at.cadenzamento:"",at.ggPreavviso?"Giorni preavviso: "+at.ggPreavviso:"",
+          (at.importoPenale!==undefined&&at.importoPenale!==null&&at.importoPenale!=="")?"Importo penale: "+(typeof pn==="number"?xcEur(pn):at.importoPenale):"",at.note?"Note: "+at.note:""]);
+        if(altro)r2.push({t:"nota",c:[null,null,altro],unisciDa:3});
       }
     }
-    var wb=XLSX.utils.book_new();wb.Props={Author:"Christian",Title:"Riepilogo anagrafiche"};
-    var ws=XLSX.utils.aoa_to_sheet(rows);
-    var wcols=[{wch:32},{wch:7},{wch:18}];
-    for(var w=0;w<PERS_FIELDS.length+ATTO_FIELDS.length-1;w++)wcols.push({wch:18});
-    ws['!cols']=wcols;
-    XLSX.utils.book_append_sheet(wb,ws,"Anagrafiche e atti");
-    var dt=new Date();var p3=function(n){return n<10?"0"+n:""+n};
-    XLSX.writeFile(wb,nomeFile("Spazio Ireos Riepilogo anagrafiche","xlsx"));
-    toast("Riepilogo anagrafiche scaricato","#2e7d32");
+    xa4Report({file:nomeFile("Spazio Ireos Riepilogo anagrafiche","xlsx"),titolo:"RIEPILOGO ANAGRAFICHE E ATTI CONTRATTUALI",soggetto:"Riepilogo anagrafiche",rif:xcRif(),
+      fogli:[
+        {nome:"Dati personali",sottotitolo:"Una riga per ogni operatore",
+         colonne:[{tit:"Operatore",larg:24},{tit:"Sesso",larg:6,al:"center"},{tit:"Data nascita",larg:9,tipo:"data",al:"center"},{tit:"Luogo nascita",larg:16},{tit:"Codice fiscale",larg:18},{tit:"Email",larg:26},
+                  {tit:"Residenza (indirizzo, CAP, luogo)",larg:30},{tit:"Domicilio (indirizzo, CAP, luogo)",larg:30}],
+         righe:r1},
+        {nome:"Atti contrattuali",titolo:"ATTI CONTRATTUALI",sottotitolo:"Una riga per ogni atto contrattuale; sotto, in corsivo, cadenzamento, preavviso, penale e note",
+         colonne:[{tit:"Operatore",larg:22},{tit:"N. atto",larg:5,tipo:"intero",al:"center"},{tit:"Tipo atto",larg:12},{tit:"Qualifica",larg:15},{tit:"Luogo di lavoro (ambito · struttura · comune e indirizzo)",larg:30},
+                  {tit:"Data contratto",larg:9,tipo:"data",al:"center"},{tit:"Data avvio",larg:9,tipo:"data",al:"center"},{tit:"Data conclusione",larg:9.5,tipo:"data",al:"center"},{tit:"Proroga tacita fino al",larg:9,tipo:"data",al:"center"},
+                  {tit:"Monte ore totale",larg:8,tipo:"ore"},{tit:"Importo orario o corpo",larg:10,tipo:"euro"},{tit:"Corpo o orario",larg:8,al:"center"}],
+         righe:r2}
+      ]}).then(xcFatto("Riepilogo anagrafiche scaricato"),xcErr);
   }catch(e){toast("Errore export: "+e.message,"#c62828")}
 }
 // Riquadro riepilogativo delle cadenze di pagamento: nominativi raggruppati, a colpo d'occhio
@@ -1342,7 +1435,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 32 \u00b7 11dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 33 \u00b7 12dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -2760,38 +2853,35 @@ function rMMensile(){
   return h;
 }
 function exportMensile(){
-  if(typeof XLSX==="undefined"){alert("Libreria Excel in caricamento, riprova tra qualche secondo.");return}
   try{
     var d=calcMensile();var map=d.map;var senza=d.senza;
     var keys=Object.keys(map).sort();
     var anyRimb=senza.rimb>0;for(var kk=0;kk<keys.length;kk++){if(map[keys[kk]].rimb>0)anyRimb=true;}
     var byYear={};for(var k2=0;k2<keys.length;k2++){var yr=keys[k2].substring(0,4);if(!byYear[yr])byYear[yr]=[];byYear[yr].push(keys[k2]);}
     var years=Object.keys(byYear).sort();
-    var head=["Mese","Lordo","Ritenuta 20%","Netto"];if(anyRimb)head.push("di cui rimborsi");head.push("N. liquidazioni");
-    var aoa=[["RIEPILOGO MENSILE DEI COMPENSI (tutti gli operatori)"],
-      ["Spazio Ireos soc. Cooperativa sociale - C.F./P.IVA 06314390961"],[],head];
+    var cols=[{tit:"Mese",larg:18},{tit:"Lordo",larg:14,tipo:"euro"},{tit:"Ritenuta 20%",larg:14,tipo:"euro"},{tit:"Netto",larg:14,tipo:"euro"}];
+    if(anyRimb)cols.push({tit:"di cui rimborsi",larg:14,tipo:"euro"});cols.push({tit:"N. liquidazioni",larg:12,tipo:"intero",al:"center"});
+    var righe=[];
     var gL=0,gR=0,gN=0,gRi=0,gn=0;
     for(var yi=0;yi<years.length;yi++){
       var yk=years[yi];var mks=byYear[yk];var yL=0,yR=0,yN=0,yRi=0,yn=0;
+      righe.push({t:"gruppo",c:[yk],unisci:true});
       for(var mi=0;mi<mks.length;mi++){
         var mk=mks[mi];var b=map[mk];
         var row=[meseLabel(mk),b.lordo,b.rit,b.netto];if(anyRimb)row.push(b.rimb);row.push(b.n);
-        aoa.push(row);
+        righe.push({c:row});
         yL=rM(yL+b.lordo);yR=rM(yR+b.rit);yN=rM(yN+b.netto);yRi=rM(yRi+b.rimb);yn+=b.n;
       }
-      var sub=["Totale "+yk,yL,yR,yN];if(anyRimb)sub.push(yRi);sub.push(yn);aoa.push(sub);aoa.push([]);
+      var sub=["Totale "+yk,yL,yR,yN];if(anyRimb)sub.push(yRi);sub.push(yn);righe.push({t:"subtot",c:sub});
       gL=rM(gL+yL);gR=rM(gR+yR);gN=rM(gN+yN);gRi=rM(gRi+yRi);gn+=yn;
     }
-    if(senza.n>0){var sr=["Senza data",senza.lordo,senza.rit,senza.netto];if(anyRimb)sr.push(senza.rimb);sr.push(senza.n);aoa.push(sr);
+    if(senza.n>0){var sr=["Senza data",senza.lordo,senza.rit,senza.netto];if(anyRimb)sr.push(senza.rimb);sr.push(senza.n);righe.push({c:sr,fondo:"FFFFF3E0"});
       gL=rM(gL+senza.lordo);gR=rM(gR+senza.rit);gN=rM(gN+senza.netto);gRi=rM(gRi+senza.rimb);gn+=senza.n;}
-    var tot=["TOTALE GENERALE",gL,gR,gN];if(anyRimb)tot.push(gRi);tot.push(gn);aoa.push([]);aoa.push(tot);
-    var ws=XLSX.utils.aoa_to_sheet(aoa);
-    var wcols=[{wch:16},{wch:14},{wch:14},{wch:14}];if(anyRimb)wcols.push({wch:14});wcols.push({wch:16});ws["!cols"]=wcols;
-    var wb=XLSX.utils.book_new();wb.Props={Author:"Christian",Title:"Riepilogo mensile compensi"};
-    XLSX.utils.book_append_sheet(wb,ws,"Riepilogo mensile");
-    var dt=new Date();var p=function(n){return n<10?"0"+n:""+n};
-    XLSX.writeFile(wb,nomeFile("Spazio Ireos Riepilogo mensile compensi","xlsx"));
-    toast("Riepilogo mensile scaricato","#1b5e20");
+    var tot=["TOTALE GENERALE",gL,gR,gN];if(anyRimb)tot.push(gRi);tot.push(gn);righe.push({t:"totale",c:tot});
+    xa4Report({file:nomeFile("Spazio Ireos Riepilogo mensile compensi","xlsx"),titolo:"RIEPILOGO MENSILE DEI COMPENSI (tutti gli operatori)",soggetto:"Riepilogo mensile compensi",rif:xcRif(),
+      fogli:[{nome:"Riepilogo mensile",colonne:cols,righe:righe,
+        note:["Raggruppamento per mese della data di pagamento. I rimborsi spese (se presenti) sono esclusi da lordo e ritenuta; il loro netto è incluso nella colonna Netto."]}]})
+      .then(xcFatto("Riepilogo mensile scaricato"),xcErr);
   }catch(e){toast("Errore export: "+e.message,"#c62828")}
 }
 // ACTIONS
@@ -4032,7 +4122,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 32 \u00b7 11dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 33 \u00b7 12dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}

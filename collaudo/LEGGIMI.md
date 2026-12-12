@@ -85,3 +85,11 @@ riga light ha lo stesso nome; nessun avviso da scollegato, con la lettura caduta
 Confronto con la rev 31 in `/col31/` (si costruisce con `localizza.py` su `git show origin/main:index.html`), 1280 e 390px. **17/0**. Batteria sulla rev 32:
 base 47/47 · calc 35/35 · dati 27/28 + 1 non verificato · import2 4/4 · ts 23/23 · graf 47/47 · contr 15/15 · limiti 7/7 · rev21 53 + 1 informativo ·
 rev22 25/25 · rev25 25/25 · rev26 15/15 · rev27 19/19 · rev28 10/10 · rev29 18/18 · rev30 22/22.
+
+## Rev 33 (12/12/2026, sul ramo, in attesa del «Nu\*»)
+
+`col-rev33.cjs`: i cinque Excel nello standard A4 (ExcelJS). Confronto con la rev 32 in `/col32/` (`localizza.py` su `git show origin/main:index.html`):
+tutti i numeri della rev 32 in ogni report, fogli nuovi («Compensi 2026», «Dati personali», «Atti contrattuali»), date vere gg/mm/aa, € con due
+decimali, impostazioni di stampa (A4, una pagina in larghezza, intestazioni ripetute, «Pagina N di M», autore), PDF con LibreOffice. Servono
+LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0**. Batteria sulla rev 33 a zero falliti (attese aggiornate in
+`col-a01-calc` R07 e `col-rev21` A13/B04).

@@ -102,7 +102,7 @@ const seed = [
   const riep = XLSX.utils.sheet_to_json(wbY.Sheets['Riepilogo 2026'], { header: 1 });
   const totY = riep.find(r => r[1] === 'TOTALI');
   const sporchi = (totY || []).filter(v => typeof v === 'number' && String(v).replace('-', '').split('.')[1] && String(v).split('.')[1].length > 4);
-  rec('R07', 'Excel anno 2026: fogli e saldo GAMMA', 'Riepilogo/Liquidazioni/Certificazioni; saldo lordo 1754,35', `${wbY.SheetNames.join(',')}; saldo ${JSON.stringify(saldoG && saldoG.slice(5, 8))}; file ${fy.nome}`, wbY.SheetNames.length === 3 && saldoG && saldoG[5] === sL);
+  rec('R07', 'Excel anno 2026: fogli e saldo GAMMA', 'Riepilogo/Compensi/Liquidazioni/Certificazioni (dalla rev 33 i compensi stanno in un foglio a parte); saldo lordo 1754,35', `${wbY.SheetNames.join(',')}; saldo ${JSON.stringify(saldoG && saldoG.slice(5, 8))}; file ${fy.nome}`, wbY.SheetNames.join(',') === 'Riepilogo 2026,Compensi 2026,Liquidazioni 2026,Certificazioni 2026' && saldoG && saldoG[5] === sL);
   rec('R08', 'Excel anno: riga TOTALI senza numeri «sporchi» (es. 0,30000000000004)', 'tutti a 2 decimali', sporchi.length ? 'sporchi: ' + sporchi.join(',') : 'puliti', sporchi.length === 0);
   rec('R09', 'Excel anno: autore nei metadati (§10.1)', 'Author Christian', (wbY.Props && wbY.Props.Author) || 'NESSUN AUTORE', !!(wbY.Props && wbY.Props.Author === 'Christian'));
   rec('R10', 'Nome dei file esportati secondo §10.5', '«descrizione - ggmmmaa - verN - HH.MM.ext» senza trattini bassi', `${fy.nome} · ${fd.nome} · ${fx.nome}`, !/_/.test(fy.nome + fd.nome + fx.nome));

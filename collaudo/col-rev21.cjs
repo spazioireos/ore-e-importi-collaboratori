@@ -107,9 +107,11 @@ const calcolaTutto = (page, dati) => page.evaluate(d => {
   const cert = XLSX.utils.sheet_to_json(wb.Sheets['Certificazioni 2026'], { header: 1 });
   const rc = cert.find(r => r[1] === 'GAMMA PROVA');
   rec('A12', 'Excel, foglio Certificazioni: Ritenuta 20% = 350,89 e Lordo − Ritenuta = Netto', '350,89 · coerente', rc ? `lordo ${rc[3]} rit ${rc[4]} netto ${rc[5]}` : 'assente', rc && rc[4] === 350.89 && R2(rc[3] - rc[4]) === rc[5]);
-  const rie = XLSX.utils.sheet_to_json(wb.Sheets['Riepilogo 2026'], { header: 1 });
+  /* dalla rev 33 i compensi del riepilogo stanno nel foglio «Compensi 2026» (Rit.20% = colonna 8) */
+  const rie = XLSX.utils.sheet_to_json(wb.Sheets['Compensi 2026'] || wb.Sheets['Riepilogo 2026'], { header: 1 });
   const rr = rie.find(r => r[1] === 'GAMMA PROVA');
-  rec('A13', 'Excel, foglio Riepilogo: Rit.20% = 350,89', '350,89', rr ? rr[20] : 'assente', rr && rr[20] === 350.89);
+  const cRit = wb.Sheets['Compensi 2026'] ? 7 : 20;
+  rec('A13', 'Excel, foglio Riepilogo/Compensi: Rit.20% = 350,89', '350,89', rr ? rr[cRit] : 'assente', rr && rr[cRit] === 350.89);
   // Per mese: totale generale della ritenuta = somma delle ritenute di riga
   const gm = await p21.evaluate(() => { A.modal = 'mensile'; render(); const tr = Array.from(document.querySelectorAll('.modal tr')).find(t => /TOTALE GENERALE/.test(t.textContent)); const v = tr ? Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim()) : []; A.modal = null; render(); return v; });
   rec('A14', 'Per mese, TOTALE GENERALE: ritenuta = somma delle righe, lordo − rit = netto', '€ 350,89 · coerente', gm.join(' | '), num(gm[2]) === 350.89 && R2(num(gm[1]) - num(gm[2])) === num(gm[3]));
@@ -134,7 +136,7 @@ const calcolaTutto = (page, dati) => page.evaluate(d => {
   const rD = ar.find(r => r[2] === 'DELTA PROVA'), rD0 = ar0.find(r => r[2] === 'DELTA PROVA');
   const rE = ar.find(r => r[2] === 'EPSILON PROVA'), rE0 = ar0.find(r => r[2] === 'EPSILON PROVA');
   rec('B03', 'Per data (Excel): rimborso → lordo 0, rit 0, netto 160 (rev 20: 200)', 'netto 160', `rev 20 ${rD0[7]}/${rD0[8]}/${rD0[9]} · rev 21 ${rD[7]}/${rD[8]}/${rD[9]}`, rD[7] === 0 && rD[8] === 0 && rD[9] === 160 && rD0[9] === 200);
-  rec('B04', 'Per data (Excel): pagamento SENZA pallino identico alla rev 20', 'identico', `rev 20 ${rE0.slice(7, 10).join('/')} · rev 21 ${rE.slice(7, 10).join('/')}`, JSON.stringify(rE.slice(5, 11)) === JSON.stringify(rE0.slice(5, 11)));
+  rec('B04', 'Per data (Excel): pagamento SENZA pallino identico alla rev 20', 'identico', `rev 20 ${rE0.slice(7, 10).join('/')} · rev 21 ${rE.slice(7, 10).join('/')}`, JSON.stringify(rE.slice(5, 10)) === JSON.stringify(rE0.slice(5, 10)) && !rE[10] && !rE0[10]);   /* rev 33: la cella «Rimborso» vuota non è più una stringa vuota */
   const tD = ar.find(r => typeof r[2] === 'string' && /^TOTALI/.test(r[2]));
   rec('B05', 'Per data (Excel): TOTALI con il netto nuovo', 'lordo 149,65 rit 29,93 netto 279,72', `${tD[7]} / ${tD[8]} / ${tD[9]}`, tD[7] === 149.65 && tD[8] === 29.93 && tD[9] === R2(160 + 119.72));
   const men = async (pg) => pg.evaluate(() => { A.modal = 'mensile'; render(); const rows = Array.from(document.querySelectorAll('.modal tbody tr')).map(tr => Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim())); const nota = (Array.from(document.querySelectorAll('.modal p')).pop() || {}).textContent; return { rows, nota }; });

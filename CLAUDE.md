@@ -10,7 +10,29 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 32 · 11dic26 — approvata da Christian e portata su `main` l'11/12/2026 («Nu\*»)** (prima su `main` la rev 31). Prima: **rev 31 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 30). Prima: **rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 33 · 12dic26 — sul ramo di lavoro, in attesa del «Nu\*» di Christian** (su `main` la rev 32). Prima: **rev 32 · 11dic26 — approvata da Christian e portata su `main` l'11/12/2026 («Nu\*»)** (prima su `main` la rev 31). Prima: **rev 31 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 30). Prima: **rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+- 📊 **rev 33 (12/12/2026, Christian: «3, tutto salvo diverse disposizioni mie precedenti» e «Parti»: tutti gli Excel nello standard A4 del §10.9; kng
+  punto 8: date gg/mm/aa, importi in € con due decimali)**: i cinque Excel passano da SheetJS a **ExcelJS 4.4.0** (caricata solo al clic, modulo `xa4`
+  copiato da Fogli ore rev 38 con due aggiunte compatibili: `F.titolo` = titolo proprio del foglio, `R.unisciDa` = riga di testo unita dalla colonna N
+  fino in fondo; le date vere prendono il formato gg/mm/aa). Aiuti nuovi `xcRif`, `xcData` (data «gg/mm/aaaa» → data vera), `xcNum` (numero scritto
+  all'italiana → numero), `xcZ`, `xcEur`, `xcUnisci`. Ogni file: A4 (verticale o orizzontale secondo la larghezza), una pagina in larghezza,
+  intestazione ripetuta, centrato, «Pagina N di M», righe alternate, autore Christian, «C.F./P.IVA 06314390961 · Dati al gg/mm/aa». **Nessun numero
+  cambia** (misurato contro la rev 32). Nomi dei file e titoli quelli di prima.
+  1. **Excel dell'anno** («⬇ Excel 2026»): «Riepilogo 2026» ora ha solo le ore per mese (mesi a zero = celle vuote) e i compensi vanno nel foglio nuovo
+     **«Compensi 2026»** (Tot.Ore, Imp.Maturato, Ore Liq., Lordo, Rit.20%, Netto, Ore Residue, Imp.Residuo): prima erano 24 colonne in un foglio solo,
+     illeggibili stampate su una pagina. «Liquidazioni 2026» con la data di pagamento vera e la riga «NOME - SALDO» evidenziata; «Certificazioni 2026».
+  2. **Report liquidazioni per data**, **Credito per progetto** (righe «A DEBITO» in rosa) e **Riepilogo mensile compensi** (riga per anno, «Totale
+     anno», «Senza data» in arancio chiaro, TOTALE GENERALE, la nota della finestra in fondo).
+  3. **Riepilogo anagrafiche** in due fogli: **«Dati personali»** (una riga per operatore; residenza e domicilio in una colonna ciascuno; se il nome
+     dell'anagrafica è diverso da quello della scheda si dice nella cella) e **«Atti contrattuali»** (una riga per atto, luogo di lavoro in una colonna,
+     date vere, importo e monte ore numeri; sotto, in corsivo, cadenzamento, preavviso, penale e note). Prima: un foglio solo di 31 colonne.
+  L'import da Excel delle anagrafiche (`importAnagFile`, SheetJS) non è toccato. ⚠️ Diciture nuove, scritte da Claude: «Compensi 2026», i sottotitoli dei
+  fogli, «Ore per mese», «Residenza/Domicilio (indirizzo, CAP, luogo)», «Luogo di lavoro (ambito · struttura · comune e indirizzo)», «ATTI CONTRATTUALI»,
+  «DETTAGLIO PER OPERATORE» come titolo del foglio, le note in fondo. **Provato**: `collaudo/col-rev33.cjs` **23/0** (confronto con la rev 32 in
+  `/col32/`: tutti i numeri della rev 32 ci sono ancora in ogni report; impostazioni di stampa nei cinque file; PDF con LibreOffice in A4 e ultime colonne
+  presenti; date gg/mm/aa; 0 errori). Batteria a zero falliti: base 47 · calc 35 · contr 15 · dati 27 + 1 non verificato · graf 47 · import2 4 · limiti 7 ·
+  ts 23 · rev21 53 · rev22 25 · rev25 25 · rev26 15 · rev27 19 · rev28 10 · rev29 18 · rev30 22 · rev32 17. ⚠️ Attese aggiornate, non aggirate: `col-a01-calc`
+  R07 (quattro fogli), `col-rev21` A13 (la ritenuta sta in «Compensi 2026») e B04 (la cella «Rimborso» vuota non è più una stringa vuota).
 - ⚠️ **rev 32 (11/12/2026, P2 dell'audit del 10/12, Christian: «sì per gli altri F e P»; su `main` dall'11/12/2026: «Nu\*»)**: con «☁ Fogli ore ✓» acceso, se in Fogli ore non c'è
   **nessun operatore** con lo stesso nome della scheda (né un account worker/editor né una riga light, di qualunque anno; confronto con `foChiave`, quindi
   accenti e apostrofo finale si equivalgono), sulla riga «ORE EFFETTUATE» compare in ambra (12,5px, `#b26a00`, classe `fo-nessuno`) «⚠ Fogli ore: nessun
