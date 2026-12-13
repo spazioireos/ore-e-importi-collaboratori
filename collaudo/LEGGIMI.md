@@ -93,3 +93,10 @@ tutti i numeri della rev 32 in ogni report, fogli nuovi («Compensi 2026», «Da
 decimali, impostazioni di stampa (A4, una pagina in larghezza, intestazioni ripetute, «Pagina N di M», autore), PDF con LibreOffice. Servono
 LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0**. Batteria sulla rev 33 a zero falliti (attese aggiornate in
 `col-a01-calc` R07 e `col-rev21` A13/B04).
+
+## rev 34 (13/12/2026) — audit del sistema contrattuale
+
+- `col-rev34.cjs` (banco comune 8340, confronto con la rev 33 in `/col33/`): proroga tacita e monte ore del periodo prorogato (P1/M1), atto in vigore e
+  «PROSSIMO» (P2/M2), lettere in blocco ancora sull'atto più recente, tariffa diversa dall'importo dell'atto (M6), avvisi a 12,5px (M10). **20/0**.
+- Batteria sulla rev 34 a zero falliti: base 47 · calc 35 · contr 15 · dati 27 + 1 non verificato · graf 47 · import2 4 · limiti 7 · ts 23 · rev21 53 + 1 informativo ·
+  rev22 25 · rev25 25 · rev26 15 · rev27 19 · rev28 10 · rev29 18 · rev30 22 · rev32 17 · rev33 23 (T01: la revisione si legge dal file, attesa aggiornata, non aggirata).

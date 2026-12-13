@@ -786,7 +786,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev33";
+var REV_FILE="rev34";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1435,7 +1435,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 33 \u00b7 12dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 34 \u00b7 13dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -2523,7 +2523,7 @@ function lettereBlocco(){
   for(var i=0;i<A.d.length;i++){
     var an=A.d[i].anag;
     if(!an||!an.atti||an.atti.length===0)continue;
-    var ac=attoCorrente(i);var idx=-1;
+    var ac=attoPiuRecente(i);var idx=-1;
     for(var a=0;a<an.atti.length;a++){if(an.atti[a]===ac)idx=a}
     if(idx<0)idx=an.atti.length-1;
     var impo=an.atti[idx].importoOC;
@@ -2964,7 +2964,24 @@ function ensureAnag(i){
 }
 function getAtti(i){return ensureAnag(i).atti}
 // Atto corrente = quello con data avvio piu' recente (a parita', l'ultimo inserito)
+/* rev 34 (13/12/2026, audit del sistema contrattuale, P2/M2, Christian: «Nu*»): l'atto corrente e' quello GIA' ENTRATO IN VIGORE
+   oggi con la decorrenza piu' recente; un atto con decorrenza futura non e' corrente. Se tutti gli atti partono nel futuro si usa
+   il primo in ordine di data, mostrato come «PROSSIMO» (non in vigore). Le lettere in blocco restano sull'atto piu' recente (attoPiuRecente). */
+function oggiT(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function attoT(at){var p=parseGMA(at&&at.dataAvvio);return p?(p.y*10000+p.m*100+p.d):-1}
+function attoFuturo(at){return attoT(at)>oggiT()}
 function attoCorrente(i){
+  var atti=getAtti(i);if(atti.length===0)return null;
+  var oggi=oggiT(),best=null,bestT=-2,primo=null,primoT=0;
+  for(var a=0;a<atti.length;a++){
+    var t=attoT(atti[a]);
+    if(t<=oggi){if(t>=bestT){bestT=t;best=atti[a]}}
+    else if(primo===null||t<primoT){primo=atti[a];primoT=t}
+  }
+  return best||primo;
+}
+/* il criterio di prima (avvio piu' recente, anche futuro): lo usano solo le lettere in blocco */
+function attoPiuRecente(i){
   var atti=getAtti(i);if(atti.length===0)return null;
   var best=atti[0],bestT=-1;
   for(var a=0;a<atti.length;a++){
@@ -3167,7 +3184,8 @@ var SEGN_COLLEG={DI:1,DEL:1,DELLO:1,DELLA:1,DELL:1,DEI:1,DEGLI:1,DELLE:1,DA:1,DA
 var SEGN_SINON={INDIRIZZO_RESIDENZA:"IND_RESIDENZA",INDIRIZZO_DOMICILIO:"IND_DOMICILIO",CF:"CODICE_FISCALE",
   C_F:"CODICE_FISCALE",LUOGO_NASCITA:"LUOGO_NASCITA",CAP_RES:"CAP_RESIDENZA",CAP_DOM:"CAP_DOMICILIO",
   IND_RES:"IND_RESIDENZA",IND_DOM:"IND_DOMICILIO",LUOGO_RES:"LUOGO_RESIDENZA",LUOGO_DOM:"LUOGO_DOMICILIO",
-  DATA_INIZIO:"DATA_AVVIO",DATA_FINE:"DATA_CONCLUSIONE",PROROGA_TACITA:"DATA_PROROGA_TACITA"};
+  DATA_INIZIO:"DATA_AVVIO",DATA_FINE:"DATA_CONCLUSIONE",PROROGA_TACITA:"DATA_PROROGA_TACITA",
+  /* rev 34 (M5): stessi nomi di Dipendenti */ INDIRIZZO_EMAIL:"EMAIL",E_MAIL:"EMAIL",MAIL:"EMAIL",CAP_RESIDENZA:"CAP_RESIDENZA"};
 function canonSegn(s){
   var acc={"\u00c0":"A","\u00c1":"A","\u00c8":"E","\u00c9":"E","\u00cc":"I","\u00cd":"I","\u00d2":"O","\u00d3":"O","\u00d9":"U","\u00da":"U"};
   var u=String(s||"").toUpperCase(),t="";
@@ -3338,11 +3356,23 @@ function parseGMA(s){
 }
 function numIT(v){if(v===null||v===undefined||v==="")return 0;return parseFloat(String(v).replace(/\./g,"").replace(",","."))||parseFloat(String(v).replace(",","."))||0}
 // Avvisi informativi anagrafica <-> ore. SOLO segnalazioni: nessun effetto sui calcoli.
+/* rev 34 (13/12/2026, audit del sistema contrattuale, Christian: «Nu*»):
+   P1/M1 con la proroga tacita la fine e' la data «fino al»; il monte ore originario vale fino alla conclusione, quello del periodo
+         prorogato (monteOreProroga) da li' alla proroga, senza sommarli; se manca: avviso «monte ore della proroga non indicato», niente conto.
+   M6    per ogni atto «a ore» con importo: avviso se nel suo periodo un servizio con ore ha una tariffa diversa (niente si cambia da solo).
+   M10   scritte degli avvisi a 12,5px e piu'. ⚠ Diciture nuove scritte da Claude: i nuovi avvisi. */
+function avvisoArancio(tit,txt){
+  return '<div class="anag-alert" style="background:#ef6c00;color:#fff;padding:7px 12px;font-weight:900;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
+    '<span style="font-size:15px">⚠</span><span>'+tit+'</span><span style="font-weight:500;font-size:12.5px">'+txt+'</span></div>';
+}
 function rAnagAlerts(i){
   var op=A.d[i];var an=op.anag;if(!an)return"";
   var h="";
   var ac=attoCorrente(i);if(!ac)return"";
   var avv=parseGMA(ac.dataAvvio),conc=parseGMA(ac.dataConclusione);
+  var proOn=prorogaAttiva(ac),pro=proOn?parseGMA(ac.dataProrogaTacita):null;
+  if(pro&&conc&&(pro.y*100+pro.m)<(conc.y*100+conc.m))pro=null;
+  var fine=pro||conc;
   // ore lavorate per (anno, mese)
   var yrs=gY(op);
   function oreMese(yr,m){
@@ -3350,45 +3380,85 @@ function rAnagAlerts(i){
     for(var s=0;s<svcs.length;s++)t+=(svcs[s].hours[m]||0);
     return t;
   }
-  // 1. MONTE ORE CONTRATTUALE
+  function k(y,m){return y*100+m} /* m 1-12 */
+  function somma(da,a){ /* da/a: {y,m} o null (aperto) */
+    var tot=0;
+    for(var y=0;y<yrs.length;y++){var yn=parseInt(yrs[y],10);
+      for(var m=0;m<12;m++){var km=k(yn,m+1);
+        if(da&&km<k(da.y,da.m))continue;if(a&&km>k(a.y,a.m))continue;tot+=oreMese(yrs[y],m);}}
+    return rM(tot);
+  }
+  // 1. MONTE ORE CONTRATTUALE (fino alla conclusione)
   var mot=euroIn(ac.monteOreTot);if(isNaN(mot))mot=0;
   if(mot>0){
-    var tot=0;
-    for(var y=0;y<yrs.length;y++){
-      var yn=parseInt(yrs[y],10);
-      for(var m=0;m<12;m++){
-        if(avv&&(yn<avv.y||(yn===avv.y&&m<avv.m-1)))continue;
-        if(conc&&(yn>conc.y||(yn===conc.y&&m>conc.m-1)))continue;
-        tot+=oreMese(yrs[y],m);
-      }
-    }
-    tot=rM(tot);
+    var tot=somma(avv,conc);
     if(tot>mot){
-      var per=(avv||conc)?(" nel periodo "+(avv?ac.dataAvvio:"inizio")+" \u2192 "+(conc?ac.dataConclusione:"oggi")):"";
-      h+='<div style="background:#ef6c00;color:#fff;padding:7px 12px;font-weight:900;font-size:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">';
-      h+='<span style="font-size:15px">\u26a0</span><span>MONTE ORE CONTRATTUALE SUPERATO</span>';
-      h+='<span style="font-weight:400;font-size:11px">Effettuate '+f2(tot)+' ore su '+f2(mot)+' contrattualizzate'+per+' (+'+f2(rM(tot-mot))+')</span></div>';
+      var per=(avv||conc)?(" nel periodo "+(avv?ac.dataAvvio:"inizio")+" → "+(conc?ac.dataConclusione:"oggi")):"";
+      h+=avvisoArancio('MONTE ORE CONTRATTUALE SUPERATO','Effettuate '+f2(tot)+' ore su '+f2(mot)+' contrattualizzate'+per+' (+'+f2(rM(tot-mot))+')');
     }
   }
-  // 2. ORE OLTRE LA DATA DI CONCLUSIONE
-  if(conc){
+  // 1b. MONTE ORE DEL PERIODO PROROGATO
+  if(pro&&conc){
+    var daP=(conc.m===12)?{y:conc.y+1,m:1}:{y:conc.y,m:conc.m+1};
+    var moP=euroIn(ac.monteOreProroga);
+    var vuoto=(ac.monteOreProroga===undefined||ac.monteOreProroga===null||String(ac.monteOreProroga).trim()==="");
+    if(vuoto){ if(mot>0||somma(daP,pro)>0)
+      h+=avvisoArancio('MONTE ORE DELLA PROROGA NON INDICATO','Proroga tacita fino al '+escHTML(ac.dataProrogaTacita)+': scrivi nell’atto il monte ore del periodo prorogato (non si somma a quello originario). Finché manca, le ore di quel periodo non si controllano.'); }
+    else if(!isNaN(moP)&&moP>0){
+      var totP=somma(daP,pro);
+      if(totP>moP)h+=avvisoArancio('MONTE ORE DELLA PROROGA SUPERATO','Effettuate '+f2(totP)+' ore su '+f2(moP)+' del periodo prorogato '+MESI_IT[daP.m-1]+' '+daP.y+' → '+escHTML(ac.dataProrogaTacita)+' (+'+f2(rM(totP-moP))+')');
+    }
+  }
+  // 2. ORE OLTRE LA DATA DI CONCLUSIONE (o della proroga tacita)
+  if(fine){
     var oltre=[];var totO=0;
     for(var y2=0;y2<yrs.length;y2++){
       var yn2=parseInt(yrs[y2],10);
       for(var m2=0;m2<12;m2++){
-        if(yn2>conc.y||(yn2===conc.y&&m2>conc.m-1)){
+        if(yn2>fine.y||(yn2===fine.y&&m2>fine.m-1)){
           var hv=oreMese(yrs[y2],m2);
           if(hv>0){oltre.push(MESI_IT[m2]+" "+yrs[y2]+" ("+f2(hv)+"h)");totO+=hv}
         }
       }
     }
     if(oltre.length>0){
-      h+='<div style="background:#ef6c00;color:#fff;padding:7px 12px;font-weight:900;font-size:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">';
-      h+='<span style="font-size:15px">\u26a0</span><span>ORE OLTRE LA DATA DI CONCLUSIONE ('+escHTML(ac.dataConclusione)+')</span>';
-      h+='<span style="font-weight:400;font-size:11px">'+f2(rM(totO))+' ore: '+escHTML(oltre.slice(0,8).join(", "))+(oltre.length>8?" \u2026e altri "+(oltre.length-8)+" mesi":"")+'</span></div>';
+      var dTxt=pro?(escHTML(ac.dataProrogaTacita)+', fine della proroga tacita'):escHTML(ac.dataConclusione);
+      h+=avvisoArancio('ORE OLTRE LA DATA DI CONCLUSIONE ('+dTxt+')',f2(rM(totO))+' ore: '+escHTML(oltre.slice(0,8).join(", "))+(oltre.length>8?" …e altri "+(oltre.length-8)+" mesi":""));
     }
   }
+  // 3. (rev 34, M6) TARIFFA DEI SERVIZI DIVERSA DALL'IMPORTO ORARIO DEGLI ATTI
+  h+=avvisiTariffa(i);
   return h;
+}
+function avvisiTariffa(i){
+  var op=A.d[i];var atti=(op.anag&&op.anag.atti)?op.anag.atti:[];if(!atti.length)return"";
+  var ord=atti.slice().filter(function(at){return parseGMA(at.dataAvvio)}).sort(function(a,b){return attoT(a)-attoT(b)});
+  var out=[];
+  for(var a=0;a<ord.length;a++){
+    var at=ord[a];
+    if(String(at.corpoOrario||"").toUpperCase().indexOf("ORAR")<0)continue;
+    var imp=euroIn(at.importoOC);if(isNaN(imp)||imp<=0)continue;
+    var da=parseGMA(at.dataAvvio);
+    var fine=(prorogaAttiva(at)&&parseGMA(at.dataProrogaTacita))||parseGMA(at.dataConclusione);
+    if(!fine&&ord[a+1]){var nx=parseGMA(ord[a+1].dataAvvio);fine=(nx.m===1)?{y:nx.y-1,m:12}:{y:nx.y,m:nx.m-1};}
+    var gruppi={},chiavi=[];
+    var yrs=gY(op);
+    for(var y=0;y<yrs.length;y++){var yn=parseInt(yrs[y],10);var svcs=op.years[yrs[y]].services||[];
+      for(var s=0;s<svcs.length;s++){var sv=svcs[s];var r=parseFloat(sv.rate);if(isNaN(r))continue;
+        if(rM(r)===rM(imp))continue;
+        for(var m=0;m<12;m++){
+          var km=yn*100+m+1;
+          if(km<da.y*100+da.m)continue;if(fine&&km>fine.y*100+fine.m)continue;
+          if(!(sv.hours[m]>0))continue;
+          var kk=yrs[y]+"|"+s;
+          if(!gruppi[kk]){gruppi[kk]={nome:sv.name||("servizio "+(s+1)),anno:yrs[y],rate:r,mesi:[]};chiavi.push(kk)}
+          gruppi[kk].mesi.push(MESI_IT[m]);
+        }}}
+    if(!chiavi.length)continue;
+    var det=chiavi.map(function(kk){var g=gruppi[kk];return '«'+escHTML(g.nome)+'» '+g.anno+' ('+g.mesi.join(", ")+'): € '+f2(g.rate)+' l’ora'}).join(" · ");
+    out.push(avvisoArancio('TARIFFA DIVERSA DALL’IMPORTO DELL’ATTO','Atto «'+escHTML(at.tipoAtto||"atto")+'» dal '+escHTML(at.dataAvvio)+(fine?' al '+(prorogaAttiva(at)&&at.dataProrogaTacita?escHTML(at.dataProrogaTacita):escHTML(at.dataConclusione||"")):'')+': € '+f2(imp)+' l’ora · '+det+'. Non cambio niente da solo: controlla quale dei due è giusto.'));
+  }
+  return out.join("");
 }
 function rAnag(i){
   var op=A.d[i];var an=op.anag||{};
@@ -3485,7 +3555,8 @@ function rAnag(i){
       h+='<span style="color:#666">dal '+escHTML(at.dataAvvio||"\u2013")+(at.dataConclusione?" al "+escHTML(at.dataConclusione):"")+'</span>';
       if(at.importoOC)h+='<span style="font-weight:700;color:#1b5e20">\u20ac '+escHTML(at.importoOC)+'</span>';
       if(at.monteOreTot)h+='<span style="color:#666">'+escHTML(at.monteOreTot)+' h</span>';
-      if(isCorr)h+='<span style="background:#2e7d32;color:#fff;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:900">CORRENTE</span>';
+      if(isCorr&&!attoFuturo(at))h+='<span style="background:#2e7d32;color:#fff;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:900">CORRENTE</span>';
+      else if(isCorr)h+='<span class="atto-prossimo" title="Nessun atto \u00e8 ancora in vigore: questo \u00e8 il primo che partir\u00e0" style="background:#b45309;color:#fff;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:900">PROSSIMO</span>';
       h+='<span style="margin-left:auto;display:flex;gap:4px">';
       h+='<button class="btn btn-sm" style="background:#6a1b9a;color:#fff" onclick="genContratto('+i+','+a+')" title="Genera la lettera di incarico compilata con questo atto: ti verr\u00e0 chiesto il modello Word con i segnaposto">\ud83d\udcc4 Lettera</button>';
       h+='<button class="btn btn-sm" style="background:#0277bd;color:#fff" onclick="attoDup('+i+','+a+')" title="Duplica questo atto: la copia si aggiunge in fondo, poi modifichi ci\u00f2 che cambia">\u29c9 Duplica</button>';
@@ -3515,6 +3586,8 @@ function rAnag(i){
         h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Proroga tacita</label>';
         h+='<label style="display:flex;align-items:center;gap:4px;font-size:11px;background:#fff9c4;border:1px solid #f59e0b;border-radius:3px;padding:3px 6px;cursor:pointer"><input type="checkbox"'+(prFlag?" checked":"")+' onchange="attoProrogaFlag('+i+','+a+',this.checked)" style="cursor:pointer"> s\u00ec</label></div>';
         if(prFlag)h+=afD("dataProrogaTacita","Proroga tacita fino al",110);
+        /* rev 34 (P1/M1): monte ore del periodo prorogato, distinto da quello originario (non si sommano) */
+        if(prFlag)h+=af("monteOreProroga","Monte ore del periodo prorogato",120,"es. 60");
         h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:8px">';
         // Monte ore: tendina NON DETERMINATO / numero
         var moHas=(at.monteOreTot!==undefined&&at.monteOreTot!==null&&String(at.monteOreTot).trim()!=="");
@@ -4122,7 +4195,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 33 \u00b7 12dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 34 \u00b7 13dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}

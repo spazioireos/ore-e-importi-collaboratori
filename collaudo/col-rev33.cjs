@@ -66,8 +66,9 @@ const xml = (file, part) => { try { return cp.execSync(`unzip -p "${file}" ${par
   const r32 = await giro(browser, U32, 'r32');
   const r33 = await giro(browser, U33, 'r33');
   rec('T00', 'rev 32 e rev 33 producono i cinque Excel', '5 + 5 file', Object.keys(r32.f).length + ' + ' + Object.keys(r33.f).length, Object.keys(r32.f).length === 5 && Object.keys(r33.f).length === 5);
-  const targa = /rev33/.test(r33.f.anno.nome) && /- rev33 -/.test(r33.f.mensile.nome);
-  rec('T01', 'Nomi dei file: «… - ggmmmaa - rev33 - HH.MM.xlsx»', 'rev33 nel nome', Object.values(r33.f).map(x => x.nome).join(' · '), targa && Object.values(r33.f).every(x => /^Spazio Ireos .+ - \d\d[a-z]{3}\d\d - rev33 - \d\d\.\d\d\.xlsx$/.test(x.nome)));
+  const RVF = (fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/REV_FILE="(rev\d+)"/) || [])[1];   /* rev 34: la revisione si legge dal file (attesa aggiornata, non aggirata) */
+  const targa = r33.f.anno.nome.indexOf(RVF) >= 0 && r33.f.mensile.nome.indexOf('- ' + RVF + ' -') >= 0;
+  rec('T01', 'Nomi dei file: «… - ggmmmaa - ' + RVF + ' - HH.MM.xlsx»', RVF + ' nel nome', Object.values(r33.f).map(x => x.nome).join(' · '), targa && Object.values(r33.f).every(x => new RegExp('^Spazio Ireos .+ - \\d\\d[a-z]{3}\\d\\d - ' + RVF + ' - \\d\\d\\.\\d\\d\\.xlsx$').test(x.nome)));
   // 1 · stessi numeri della rev 32 (le date ora sono date vere e si escludono; anagrafiche a parte)
   for (const k of ['anno', 'perdata', 'credito', 'mensile']) {
     const a = numeri(r32.f[k].p), b = numeri(r33.f[k].p);
