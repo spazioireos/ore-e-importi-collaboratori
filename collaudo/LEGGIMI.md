@@ -100,3 +100,17 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   «PROSSIMO» (P2/M2), lettere in blocco ancora sull'atto più recente, tariffa diversa dall'importo dell'atto (M6), avvisi a 12,5px (M10). **20/0**.
 - Batteria sulla rev 34 a zero falliti: base 47 · calc 35 · contr 15 · dati 27 + 1 non verificato · graf 47 · import2 4 · limiti 7 · ts 23 · rev21 53 + 1 informativo ·
   rev22 25 · rev25 25 · rev26 15 · rev27 19 · rev28 10 · rev29 18 · rev30 22 · rev32 17 · rev33 23 (T01: la revisione si legge dal file, attesa aggiornata, non aggirata).
+
+## rev 35 (16/12/2026, sul ramo) — pulsante «✔ Salva», etichette dell'atto e tendine comuni
+
+- `col-rev35.cjs` (banco comune 8340, confronto con la rev 34 in `/col34/`, che si costruisce con `localizza.py` su `git show c082a86:index.html`): «✔ Salva»
+  rosso `#e10600` con scritta `#ffe600` e «✔ Salvato» grigiolino `#e5e7eb`/`#9ca3af` (colori misurati con getComputedStyle), ultimo a destra in testata
+  (dopo «Elimina») e nel gruppo DATI, a 1280 e 390px senza scorrimento laterale; etichette nuove dell'atto (scheda e «Nuovo atto su più operatori»), tendine
+  di qualifica (18) e ambito (7) esatte, valore di prima e valore «ALTRO…» salvati col ✔ Salva, lettera Word inventata coi segnaposto compilati. `COL_PNG` salva
+  le anteprime. **25/0**.
+- Le copie congelate delle revisioni precedenti (`/col20/`, `/col21/`, `/col24/` … `/col33/`) mancavano dal banco: rifatte con `localizza.py` sui commit della
+  storia (rev 20 `2062389`, 21 `3f82892`, 24 `df8b191`, 25 `275ef7e`, 26 `218363d`, 27 `2c07fae`, 28 `ee1c84d`, 29 `14fcf55`, 31 `7dc1bf3`, 32 `b3d5ac6`, 33 `482f3f3`).
+- Batteria sulla rev 35 a zero falliti: base 47 · calc 35 · contr 15 · dati 27 + 1 non verificato · graf 47 · import2 4 · limiti 7 · ts 23 · rev21 53 + 1 informativo ·
+  rev22 25 · rev25 25 · rev26 15 · rev27 19 · rev28 10 · rev29 18 · rev30 22 · rev32 17 · rev33 23 · rev34 20 · rev35 25. Attese aggiornate, non aggirate:
+  `col-rev33` D06 (riga in corsivo con «Preavviso di recesso (giorni)» e «Penale per mancato preavviso») e P04 (ultima colonna dell'Excel degli atti «Compenso…»),
+  `col-rev34` X01 (revisione letta dal file).

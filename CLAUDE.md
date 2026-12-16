@@ -10,7 +10,27 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   **suggerire** le ore dai fogli ore: i **dati propri** restano in `localStorage` (il PIN non
   cambia) e **non si scrive MAI** su Fogli ore. Vedi la scheda ☁️ qui sotto.
 - **Numero di revisione**: targhetta `<span class="revtag">rev N · ggmmmaa</span>` nella
-  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 34 · 13dic26 — approvata da Christian e portata su `main` il 13/12/2026 («nu\* main tutte insieme»), da verificare da lui con Firebase vero e i suoi modelli Word** (su `main` la rev 33). Prima: **rev 33 · 12dic26 — approvata da Christian e portata su `main` il 13/12/2026 («Nu\* per tutto»)** (prima su `main` la rev 32). Prima: **rev 32 · 11dic26 — approvata da Christian e portata su `main` l'11/12/2026 («Nu\*»)** (prima su `main` la rev 31). Prima: **rev 31 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 30). Prima: **rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+  copertina (`rCov`) e nella schermata del PIN (`renderPin`). **Attuale: rev 35 · 16dic26 — sul ramo di lavoro, in attesa del via libera di Christian per `main`** (prima su `main` la rev 34). Prima: **rev 34 · 13dic26 — approvata da Christian e portata su `main` il 13/12/2026 («nu\* main tutte insieme»), da verificare da lui con Firebase vero e i suoi modelli Word** (su `main` la rev 33). Prima: **rev 33 · 12dic26 — approvata da Christian e portata su `main` il 13/12/2026 («Nu\* per tutto»)** (prima su `main` la rev 32). Prima: **rev 32 · 11dic26 — approvata da Christian e portata su `main` l'11/12/2026 («Nu\*»)** (prima su `main` la rev 31). Prima: **rev 31 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 30). Prima: **rev 30 · 05dic26 — approvata da Christian e portata su `main` il 05/12/2026 («Nu\*»)** (prima su `main` la rev 29). Prima: **rev 29 · 04dic26 — approvata da Christian e portata su `main` il 04/12/2026 («Nu\* main»)** (prima su `main` la rev 28). Prima: **rev 28 · 29nov26 — approvata da Christian e portata su `main` il 29/11/2026 («Nu\*»)** (prima su `main` la rev 27 · 27nov26, approvata il 27/11/2026: «Nu\* e poi main»; prima la rev 26).
+- 🟥 **rev 35 (16/12/2026, Christian: «parti»; sul ramo di lavoro, non su `main`)**: tre cose, uguali in Collaboratori, Dipendenti e Titolari P.IVA.
+  1. **Pulsante «✔ Salva»** (Christian: «d'ora in poi in tutte le app il pulsante salva sia in rosso vivo e scritta gialla in alto a dx, ben visibile e si
+     schiarisca o diventi grigiolino se non utilizzabile»): funzione nuova `salvaBtn()` e classi `.btn-salva` (sfondo `#e10600`, scritta `#ffe600`, bordo 2px
+     `#7f0000`, 900, 15px, alto 40px, imbottitura 8px 18px, angoli 8px, ombra) e `.btn-salvato` («✔ Salvato» non usabile: `#e5e7eb`, scritta `#9ca3af`, bordo
+     `#cbd5e1`, senza ombra). **Posto**: nella testata della scheda è l'**ultimo a destra, dopo «Elimina»** (prima era il primo, prima di «+ Anno»); in copertina
+     l'ultimo del gruppo DATI (dopo «⬆ Importa»). Testi identici. ⚠️ **Supera, per questo solo pulsante, la regola della rev 4 «il rosso solo per cancellare»**
+     (decisione di Christian del 16/12/2026). ⚠️ Nella testata il Salva rosso sta accanto a «Elimina» (rosso scuro `#c62828`): segnalato a Christian.
+  2. **Etichette dell'atto** (Christian: «anche le etichette devono essere il più possibile uguali, salvo specificità»), nella scheda e nel «Nuovo atto su più
+     operatori»: «Qualifica» → **«Qualifica / ruolo»**, «Tipo ambito» → **«Ambito di lavoro»**, «Struttura (facoltativa)» → **«Struttura (nome istituto /
+     centro)»**, «Corpo o orario» → **«Compenso: orario o a corpo»**, «Monte ore» (la tendina) → **«Massimale di ore»** («N. ore» resta), «GG preavviso» →
+     **«Preavviso di recesso (giorni)»**, «Penale €» → **«Penale per mancato preavviso €»**. Di conseguenza: `ATTO_FIELDS` (etichette non lette da nessun punto),
+     riepilogo anagrafiche a video («Qualifica / ruolo», «Massimale di ore») e **Excel «Atti contrattuali»** (colonne «Qualifica / ruolo», «Massimale di ore»,
+     «Compenso: orario o a corpo»; nella riga in corsivo «Preavviso di recesso (giorni): …» e «Penale per mancato preavviso: …»; sottotitolo «… preavviso di
+     recesso, penale e note»). L'import da Excel accetta, oltre alle intestazioni di prima, anche quelle nuove. Chiavi dei dati, valori salvati e segnaposto
+     del Word **non cambiano**.
+  3. **Tendine comuni**: `QUALIFICHE` (18 voci: aggiunte ANIMATORE / ASSISTENTE EDUCATIVO, COORDINATORE EDUCATIVO / REFERENTE, SUPERVISORE, FORMATORE, IMPIEGATO,
+     IMPIEGATO DI CONCETTO / REFERENTE DI UNITÀ PRODUTTIVA, ADDETTO ALLA CUSTODIA) e `AMBITO_OPTS` (7 voci: aggiunte UFFICIO/I, ALTRO/I LUOGO/I DEL TERRITORIO).
+     Le voci di prima ci sono tutte; «ALTRO…» resta.
+  ⚠️ Diciture di Christian (etichette e voci). **Provato**: `collaudo/col-rev35.cjs` **25/0** (confronto con la rev 34 in `/col34/`; colori misurati, posizione
+  a 1280 e 390px, etichette, tendine, valore di prima e valore «ALTRO…» salvati col ✔ Salva, lettera Word coi segnaposto compilati). Batteria in `collaudo/LEGGIMI.md`.
 - 📑 **rev 34 (13/12/2026, audit del sistema contrattuale; Christian: «P1, p2, p3 nu\*», autorizzati M1-M11, niente merge su `main`)**:
   1. **P1/M1 proroga tacita**: negli avvisi (`rAnagAlerts`) con la proroga tacita attiva la fine è la data «fino al»; il monte ore originario si conta fino
      alla conclusione e il **monte ore del periodo prorogato** (campo nuovo dell'atto `monteOreProroga`, casella «Monte ore del periodo prorogato» accanto a
@@ -340,7 +360,7 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   ⚠️ **NON toccare le targhette della cadenza** (`MENSILE`, `BIMESTRALE`, `01FEB/01LUG`…):
   `CADPAG_OPTS` contiene **valori salvati nei dati** di ogni collaboratore, non etichette —
   cambiarli altererebbe i dati.
-- 🔴 **IL ROSSO SIGNIFICA PERICOLO, e basta** (da rev 4, 03/11/2026). Prima il rosso era anche
+- 🔴 **IL ROSSO SIGNIFICA PERICOLO, e basta** (da rev 4, 03/11/2026; ⚠️ **eccezione dalla rev 35**: il pulsante «✔ Salva» è rosso vivo con la scritta gialla in tutte le app, decisione di Christian del 16/12/2026). Prima il rosso era anche
   decorazione: fascia «ANNO 2026» `#A72920`, fascia «ORE EFFETTUATE` `#DC143C`, cornice degli
   anni pari `#7b1f2e`, l'anno nella frase «Il credito … viene da». Con lo stesso rosso dei
   pulsanti che cancellano, l'allarme non si distingueva più. Ora: titolo dell'anno `#1f4e82`,

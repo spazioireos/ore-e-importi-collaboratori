@@ -364,6 +364,11 @@ table td{padding:1px 4px}
 .op-card .os{overflow-wrap:anywhere}
 .sheet-header > div:first-child{min-width:0}
 .sheet-header h2,.sheet-header h2 + span{overflow-wrap:anywhere}
+/* rev 35 (16/12/2026, Christian): il pulsante «✔ Salva» uguale in tutte le app: rosso vivo con la scritta gialla, ben visibile;
+   «✔ Salvato» (non usabile) grigiolino. Supera, per questo solo pulsante, la regola «il rosso solo per cancellare» della rev 4. */
+.btn.btn-salva,.btn.btn-salva:not(table *){background:#e10600 !important;color:#ffe600 !important;border:2px solid #7f0000 !important;font-weight:900 !important;font-size:15px !important;min-height:40px !important;padding:8px 18px !important;border-radius:8px !important;box-shadow:0 2px 6px rgba(0,0,0,.3) !important;cursor:pointer}
+.btn.btn-salva:hover{background:#c00500 !important}
+.btn.btn-salvato,.btn.btn-salvato:not(table *){background:#e5e7eb !important;color:#9ca3af !important;border:2px solid #cbd5e1 !important;font-weight:900 !important;font-size:15px !important;min-height:40px !important;padding:8px 18px !important;border-radius:8px !important;box-shadow:none !important;cursor:default}
 </style>
 </head>
 <body>
@@ -786,7 +791,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev34";
+var REV_FILE="rev35";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1341,7 +1346,7 @@ function rPicker(){
 }
 function rAnagList(){
   // Campi chiave in colonna; tutti i 27 nell'export Excel
-  var cols=[["cognome","Cognome"],["nome","Nome"],["cf","Codice fiscale"],["dataNascita","Nascita"],["email","Email"],["qualifica","Qualifica"],["struttura","Struttura"],["dataAvvio","Avvio"],["dataConclusione","Conclusione"],["importoOC","Importo \u20ac"],["monteOreTot","Monte ore"],["cadenzamento","Cadenz."]];
+  var cols=[["cognome","Cognome"],["nome","Nome"],["cf","Codice fiscale"],["dataNascita","Nascita"],["email","Email"],["qualifica","Qualifica / ruolo"],["struttura","Struttura"],["dataAvvio","Avvio"],["dataConclusione","Conclusione"],["importoOC","Importo \u20ac"],["monteOreTot","Massimale di ore"],["cadenzamento","Cadenz."]];
   var h='<div class="sheet-header"><div><h2>\ud83d\udcc7 Riepilogo anagrafiche</h2><span style="font-size:10px;opacity:0.8">'+A.d.length+' operatori</span></div><div class="acts">';
   h+='<button class="btn btn-xls btn-sm" onclick="exportAnagExcel()">\u2B07 Excel anagrafiche</button> ';
   h+='<button class="btn-nav" onclick="A.v=\'cover\';render()">\u2190 Torna alla lista</button>';
@@ -1394,8 +1399,8 @@ function exportAnagExcel(){
         r2.push({c:[op.name,(atti[a]?(a+1):null),at.tipoAtto||"",at.qualifica||"",xcUnisci([at.tipoAmbito,at.struttura,at.comuneIndirizzo]),
           xcData(at.dataContratto),xcData(at.dataAvvio),xcData(at.dataConclusione),xcData(at.dataProrogaTacita),xcNum(at.monteOreTot),xcNum(at.importoOC),at.corpoOrario||""]});
         var pn=xcNum(at.importoPenale);
-        var altro=xcUnisci([at.cadenzamento?"Cadenzamento pagamento: "+at.cadenzamento:"",at.ggPreavviso?"Giorni preavviso: "+at.ggPreavviso:"",
-          (at.importoPenale!==undefined&&at.importoPenale!==null&&at.importoPenale!=="")?"Importo penale: "+(typeof pn==="number"?xcEur(pn):at.importoPenale):"",at.note?"Note: "+at.note:""]);
+        var altro=xcUnisci([at.cadenzamento?"Cadenzamento pagamento: "+at.cadenzamento:"",at.ggPreavviso?"Preavviso di recesso (giorni): "+at.ggPreavviso:"",
+          (at.importoPenale!==undefined&&at.importoPenale!==null&&at.importoPenale!=="")?"Penale per mancato preavviso: "+(typeof pn==="number"?xcEur(pn):at.importoPenale):"",at.note?"Note: "+at.note:""]);
         if(altro)r2.push({t:"nota",c:[null,null,altro],unisciDa:3});
       }
     }
@@ -1405,10 +1410,10 @@ function exportAnagExcel(){
          colonne:[{tit:"Operatore",larg:24},{tit:"Sesso",larg:6,al:"center"},{tit:"Data nascita",larg:9,tipo:"data",al:"center"},{tit:"Luogo nascita",larg:16},{tit:"Codice fiscale",larg:18},{tit:"Email",larg:26},
                   {tit:"Residenza (indirizzo, CAP, luogo)",larg:30},{tit:"Domicilio (indirizzo, CAP, luogo)",larg:30}],
          righe:r1},
-        {nome:"Atti contrattuali",titolo:"ATTI CONTRATTUALI",sottotitolo:"Una riga per ogni atto contrattuale; sotto, in corsivo, cadenzamento, preavviso, penale e note",
-         colonne:[{tit:"Operatore",larg:22},{tit:"N. atto",larg:5,tipo:"intero",al:"center"},{tit:"Tipo atto",larg:12},{tit:"Qualifica",larg:15},{tit:"Luogo di lavoro (ambito · struttura · comune e indirizzo)",larg:30},
+        {nome:"Atti contrattuali",titolo:"ATTI CONTRATTUALI",sottotitolo:"Una riga per ogni atto contrattuale; sotto, in corsivo, cadenzamento, preavviso di recesso, penale e note",
+         colonne:[{tit:"Operatore",larg:22},{tit:"N. atto",larg:5,tipo:"intero",al:"center"},{tit:"Tipo atto",larg:12},{tit:"Qualifica / ruolo",larg:15},{tit:"Luogo di lavoro (ambito · struttura · comune e indirizzo)",larg:30},
                   {tit:"Data contratto",larg:9,tipo:"data",al:"center"},{tit:"Data avvio",larg:9,tipo:"data",al:"center"},{tit:"Data conclusione",larg:9.5,tipo:"data",al:"center"},{tit:"Proroga tacita fino al",larg:9,tipo:"data",al:"center"},
-                  {tit:"Monte ore totale",larg:8,tipo:"ore"},{tit:"Importo orario o corpo",larg:10,tipo:"euro"},{tit:"Corpo o orario",larg:8,al:"center"}],
+                  {tit:"Massimale di ore",larg:9.5,tipo:"ore"},{tit:"Importo orario o corpo",larg:10,tipo:"euro"},{tit:"Compenso: orario o a corpo",larg:11,al:"center"}],
          righe:r2}
       ]}).then(xcFatto("Riepilogo anagrafiche scaricato"),xcErr);
   }catch(e){toast("Errore export: "+e.message,"#c62828")}
@@ -1435,7 +1440,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 34 \u00b7 13dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 35 \u00b7 16dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -1455,10 +1460,9 @@ function rCov(){
   // DATI
   h+=grp('DATI','#1b5e20');
   h+='<button class="btn btn-new btn-sm" onclick="A.modal=\'newop\';render()">+ Aggiungi operatore</button>';
-  if(A.dirty)h+='<button class="btn btn-save btn-sm" onclick="sv()">\u2714 Salva</button>';
-  else h+='<button class="btn btn-sm" style="background:#eceff1;color:#90a4ae" disabled title="Nessuna modifica da salvare">\u2714 Salvato</button>';
   h+='<button class="btn btn-sm" style="background:#2f6fae;color:#fff" onclick="expJSON()" title="Scarica un backup completo: dati e modello del contratto">\u2b07 Backup</button>';
   h+='<button class="btn btn-sm" style="background:#fff;border:1px solid #2f6fae;color:#1f4e82" onclick="impJSON()" title="Ripristina i dati da un file di backup">\u2b06 Importa</button>';
+  h+=salvaBtn();   /* rev 35: il Salva e' l'ultimo del gruppo, a destra */
   h+='</div></div>';
 
   // FOGLI ORE (SOLA LETTURA: suggerimento ore)
@@ -1527,6 +1531,13 @@ function rCov(){
   }
   h+='</div></div>';return h;
 }
+/* rev 35 (16/12/2026, Christian: «d'ora in poi in tutte le app il pulsante salva sia in rosso vivo e scritta gialla in alto a dx,
+   ben visibile e si schiarisca o diventi grigiolino se non utilizzabile»): stesso aspetto in tutte le app (classi .btn-salva/.btn-salvato).
+   Testi invariati. */
+function salvaBtn(){
+  if(A.dirty)return '<button class="btn btn-save btn-sm btn-salva" onclick="sv()">\u2714 Salva</button>';
+  return '<button class="btn btn-sm btn-salvato" disabled title="Nessuna modifica da salvare">\u2714 Salvato</button>';
+}
 function rSh(){
   var op=A.d[A.sel];
   if(!op){A.v="cover";return rCov()}var yrs=gY(op);
@@ -1535,11 +1546,10 @@ function rSh(){
   if(propN&&propN!==(op.name||"").toUpperCase())h+='<button class="btn btn-sm" style="background:#ef6c00;color:#fff;margin-left:8px" onclick="nomeAllinea('+A.sel+')" title="In anagrafica il nominativo \u00e8 '+escHTML(propN)+'">\u270e Allinea a: '+escHTML(propN)+'</button>';
   if(A.dirty)h+='<span id="ubadge" class="unsaved">NON SALVATO</span>';
   h+='</div><div class="acts">';
-  if(A.dirty)h+='<button class="btn btn-save btn-sm" onclick="sv()">\u2714 Salva</button> ';
-  else h+='<button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.55)" disabled title="Nessuna modifica da salvare">\u2714 Salvato</button> ';
   h+='<button class="btn btn-add-yr" onclick="prepAY()">+ Anno '+nY(op)+'</button> ';
   var aY=Object.keys(op.years).sort();for(var y=0;y<aY.length;y++)h+='<button class="btn btn-xls btn-sm" onclick="exportYear(\''+aY[y]+'\')">\u2B07 '+aY[y]+'</button> ';
-  h+='<button class="btn btn-del btn-sm" onclick="delOp('+A.sel+')">Elimina</button>';
+  h+='<button class="btn btn-del btn-sm" onclick="delOp('+A.sel+')">Elimina</button> ';
+  h+=salvaBtn();   /* rev 35: il Salva e' l'ultimo a destra, dopo «Elimina» */
   h+='</div></div>';
   h+='<div class="nav-bar"><div class="nav-left">';
   h+='<button class="btn-nav" onclick="goBack()">\u2190 Torna alla lista</button>';
@@ -2638,9 +2648,9 @@ function rMBulk(){
   }
   h+='<div style="font-size:11px;font-weight:900;color:#37474f;margin:6px 0 4px">1. CONDIZIONI DELL\'ATTO</div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:8px">';
-  h+=sel("tipoAtto","Tipo atto",TIPO_ATTO_OPTS)+sel("qualifica","Qualifica",QUALIFICHE)+sel("tipoAmbito","Tipo ambito",AMBITO_OPTS);
+  h+=sel("tipoAtto","Tipo atto",TIPO_ATTO_OPTS)+sel("qualifica","Qualifica / ruolo",QUALIFICHE)+sel("tipoAmbito","Ambito di lavoro",AMBITO_OPTS);
   h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:8px">';
-  h+=inp("struttura","Struttura (facoltativa)",190,"es. CASA DI QUARTIERE")+inp("comuneIndirizzo","Comune e indirizzo",210,"es. MILANO MUNICIPIO 1");
+  h+=inp("struttura","Struttura (nome istituto / centro)",190,"es. CASA DI QUARTIERE")+inp("comuneIndirizzo","Comune e indirizzo",210,"es. MILANO MUNICIPIO 1");
   h+=inpD("dataContratto","Data contratto",95)+inpD("dataAvvio","Data avvio",95)+inpD("dataConclusione","Data conclusione",95);
   // Proroga tacita in blocco: spunta + data condizionale
   var bPr=(c.prorogaFlag===true);
@@ -2650,13 +2660,13 @@ function rMBulk(){
   h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:10px">';
   // Monte ore in blocco: tendina ND / numero
   var bMo=(c.monteOreTot!==undefined&&c.monteOreTot!==null&&String(c.monteOreTot).trim()!=="");
-  h+=inp("importoOC","Importo \u20ac (comune)",95,"es. 18,50",true)+sel("corpoOrario","Corpo o orario",CORPO_OPTS);
-  h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Monte ore</label>';
+  h+=inp("importoOC","Importo \u20ac (comune)",95,"es. 18,50",true)+sel("corpoOrario","Compenso: orario o a corpo",CORPO_OPTS);
+  h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Massimale di ore</label>';
   h+='<select onchange="bulkMonteMode(this.value)" style="font-size:11px;font-family:\'Inter\',sans-serif;border:1px solid #f59e0b;border-radius:3px;background:#fff9c4;padding:3px;max-width:230px">';
   h+='<option value="ND"'+(!bMo?" selected":"")+'>NON DETERMINATO PREVENTIVAMENTE</option>';
   h+='<option value="NUM"'+(bMo?" selected":"")+'>NUMERO DI ORE</option></select></div>';
   if(bMo)h+=inp("monteOreTot","N. ore",70);
-  h+=sel("cadenzamento","Cadenzamento",CADENZ_OPTS)+inp("ggPreavviso","GG preavviso",75)+inp("importoPenale","Penale \u20ac",75,"es. 50,00",true);
+  h+=sel("cadenzamento","Cadenzamento",CADENZ_OPTS)+inp("ggPreavviso","Preavviso di recesso (giorni)",150)+inp("importoPenale","Penale per mancato preavviso \u20ac",150,"es. 50,00",true);
   h+='</div>';
   h+='<div style="display:flex;align-items:center;gap:10px;margin:10px 0 4px">';
   h+='<span style="font-size:11px;font-weight:900;color:#37474f">2. A CHI APPLICARLO</span>';
@@ -2890,7 +2900,9 @@ var MESI_IT=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","
 var MESI_AB=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function meseAnno(m,yr){return MESI_AB[m]+String(yr).substr(2)}
 // ===== ANAGRAFICA =====
-var QUALIFICHE=["INSEGNANTE","INSEGNANTE/ISTRUTTORE","TECNICO ESPERTO E/O ISTRUTTORE PER LABORATORI","ASSISTENTE IN AREA SOCIO-EDUCATIVA","ASSISTENTE IN AREA SOCIO-EDUCATIVA / RICREATIVA","ASSISTENTE EDUCATIVO/LUDICO-EDUCATIVO","ASSISTENTE EDUCATIVO E/O ALLA COMUNICAZIONE","EDUCATORE","ADDETTO ALLE PULIZIE","ADDETTO ALLA CUSTODIA E/O ALLA VIGILANZA","ADDETTO AD ATTIVITA' SEGRETARIALI E/O DI CUSTODIA E VIGILANZA"];
+/* rev 35 (16/12/2026, Christian: «omogeinizza le app collaboratori-dipendenti-titolari»): elenco comune alle tre app.
+   Le 11 voci di prima ci sono tutte (i valori gia' salvati restano validi); le voci scritte con «ALTRO…» restano. */
+var QUALIFICHE=["INSEGNANTE","INSEGNANTE/ISTRUTTORE","TECNICO ESPERTO E/O ISTRUTTORE PER LABORATORI","ASSISTENTE IN AREA SOCIO-EDUCATIVA","ASSISTENTE IN AREA SOCIO-EDUCATIVA / RICREATIVA","ASSISTENTE EDUCATIVO/LUDICO-EDUCATIVO","ASSISTENTE EDUCATIVO E/O ALLA COMUNICAZIONE","ANIMATORE / ASSISTENTE EDUCATIVO","EDUCATORE","COORDINATORE EDUCATIVO / REFERENTE","SUPERVISORE","FORMATORE","IMPIEGATO","IMPIEGATO DI CONCETTO / REFERENTE DI UNIT\u00c0 PRODUTTIVA","ADDETTO ALLE PULIZIE","ADDETTO ALLA CUSTODIA","ADDETTO ALLA CUSTODIA E/O ALLA VIGILANZA","ADDETTO AD ATTIVITA' SEGRETARIALI E/O DI CUSTODIA E VIGILANZA"];
 var CORPO_OPTS=["ORARIO","A CORPO/FORFAIT"];
 var CADENZ_OPTS=["IN UNICA SOLUZIONE: ENTRO 30 GG DA TERMINE CONTRATTUALE","IN DUE SOLUZIONI: ENTRO IL 1 FEBBRAIO ED ENTRO IL 1 LUGLIO SUCCESSIVI ALLA DATA DI AVVIO DEL SERVIZIO","IN TRE SOLUZIONI: ENTRO IL 1 FEBBRAIO, IL 1 LUGLIO ED IL 15 SETTEMBRE SUCCESSIVI ALLA DATA DI AVVIO DEL SERVIZIO, PER IL PERIODO PRECEDENTEMENTE LAVORATO","ENTRO IL GIORNO 20 DEL MESE SUCCESSIVO A QUELLO LAVORATO"];
 var PERS_FIELDS=[
@@ -2899,15 +2911,16 @@ var PERS_FIELDS=[
  ["indRes","Indirizzo residenza"],["capRes","CAP res."],["luogoRes","Luogo residenza"],
  ["indDom","Indirizzo domicilio"],["capDom","CAP dom."],["luogoDom","Luogo domicilio"]];
 var ATTO_FIELDS=[
- ["tipoAtto","Tipo atto"],["qualifica","Qualifica"],
- ["tipoAmbito","Tipo ambito"],["struttura","Struttura"],["comuneIndirizzo","Comune e indirizzo"],
+ ["tipoAtto","Tipo atto"],["qualifica","Qualifica / ruolo"],
+ ["tipoAmbito","Ambito di lavoro"],["struttura","Struttura (nome istituto / centro)"],["comuneIndirizzo","Comune e indirizzo"],
  ["dataContratto","Data contratto"],["dataAvvio","Data avvio"],["dataConclusione","Data conclusione"],
  ["dataProrogaTacita","Proroga tacita fino al"],
- ["monteOreTot","Monte ore totale"],
- ["importoOC","Importo orario o corpo"],["corpoOrario","Corpo o orario"],
- ["cadenzamento","Cadenzamento pagamento"],["ggPreavviso","Giorni preavviso"],
- ["importoPenale","Importo penale"],["note","Note"]];
-var AMBITO_OPTS=["ISTITUTO/I SCOLASTICO/I","CENTRO/I DI AGGREGAZIONE","SEDE SOCIETARIA","DOMICILIO PROPRIO","STRUTTURE VARIE SUL TERRITORIO"];
+ ["monteOreTot","Massimale di ore"],
+ ["importoOC","Importo orario o corpo"],["corpoOrario","Compenso: orario o a corpo"],
+ ["cadenzamento","Cadenzamento pagamento"],["ggPreavviso","Preavviso di recesso (giorni)"],
+ ["importoPenale","Penale per mancato preavviso"],["note","Note"]];
+/* rev 35: elenco comune a Collaboratori, Dipendenti e Titolari P.IVA (le 5 voci di prima ci sono tutte) */
+var AMBITO_OPTS=["ISTITUTO/I SCOLASTICO/I","CENTRO/I DI AGGREGAZIONE","SEDE SOCIETARIA","UFFICIO/I","DOMICILIO PROPRIO","STRUTTURE VARIE SUL TERRITORIO","ALTRO/I LUOGO/I DEL TERRITORIO"];
 // ===== CADENZA DI PAGAMENTO (dato per-lavoratore, indipendente dal cadenzamento del contratto) =====
 var CADPAG_OPTS=["MENSILE","BIMESTRALE","A RICHIESTA","01FEB/01LUG","01FEB/01LUG/15SET"];
 function cadColore(v){
@@ -3575,10 +3588,10 @@ function rAnag(i){
         h+='<div style="padding:8px 10px;background:#fff">';
         h+='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:8px">';
         h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Tipo atto</label>'+attoSelHTML(i,a,"tipoAtto",TIPO_ATTO_OPTS)+'</div>';
-        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Qualifica</label>'+attoSelHTML(i,a,"qualifica",QUALIFICHE)+'</div>';
+        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Qualifica / ruolo</label>'+attoSelHTML(i,a,"qualifica",QUALIFICHE)+'</div>';
         h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:8px">';
-        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Tipo ambito</label>'+attoSelHTML(i,a,"tipoAmbito",AMBITO_OPTS)+'</div>';
-        h+=af("struttura","Struttura (facoltativa)",210,"es. SCUOLA DELL\'INFANZIA")+af("comuneIndirizzo","Comune e indirizzo",230,"es. COLZATE / BG V. ROMA");
+        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Ambito di lavoro</label>'+attoSelHTML(i,a,"tipoAmbito",AMBITO_OPTS)+'</div>';
+        h+=af("struttura","Struttura (nome istituto / centro)",210,"es. SCUOLA DELL\'INFANZIA")+af("comuneIndirizzo","Comune e indirizzo",230,"es. COLZATE / BG V. ROMA");
         h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:8px">';
         h+=afD("dataContratto","Data contratto",90)+afD("dataAvvio","Data avvio",90)+afD("dataConclusione","Data conclusione",90);
         // Proroga tacita: spunta facoltativa + data visibile solo se spuntata
@@ -3591,16 +3604,16 @@ function rAnag(i){
         h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:8px">';
         // Monte ore: tendina NON DETERMINATO / numero
         var moHas=(at.monteOreTot!==undefined&&at.monteOreTot!==null&&String(at.monteOreTot).trim()!=="");
-        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Monte ore</label>';
+        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Massimale di ore</label>';
         h+='<select onchange="attoMonteMode('+i+','+a+',this.value)" style="font-size:11px;font-family:\'Inter\',sans-serif;border:1px solid #f59e0b;border-radius:3px;background:#fff9c4;padding:3px;max-width:230px">';
         h+='<option value="ND"'+(!moHas?" selected":"")+'>NON DETERMINATO PREVENTIVAMENTE</option>';
         h+='<option value="NUM"'+(moHas?" selected":"")+'>NUMERO DI ORE</option></select></div>';
         if(moHas)h+=af("monteOreTot","N. ore",70);
         h+=af("importoOC","Importo \u20ac",80);
         h+='</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start">';
-        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Corpo o orario</label>'+attoSelHTML(i,a,"corpoOrario",CORPO_OPTS)+'</div>';
+        h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Compenso: orario o a corpo</label>'+attoSelHTML(i,a,"corpoOrario",CORPO_OPTS)+'</div>';
         h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Cadenzamento pagamento</label>'+attoSelHTML(i,a,"cadenzamento",CADENZ_OPTS)+'</div>';
-        h+=af("ggPreavviso","GG preavviso",70)+af("importoPenale","Penale \u20ac",70)+af("note","Note",300);
+        h+=af("ggPreavviso","Preavviso di recesso (giorni)",150)+af("importoPenale","Penale per mancato preavviso \u20ac",150)+af("note","Note",300);
         h+='</div></div>';
       }
       h+='</div>';
@@ -3652,7 +3665,9 @@ function importAnagFile(inp){
 function applyAnagRows(rows){
   if(!rows||rows.length<2){alert("Excel vuoto o senza intestazioni.");return}
   var hd=rows[0];var col={};
-  var want={"COGNOME":"cognome","NOME":"nome","LUOGO NASCITA":"luogoNascita","DATA NASCITA":"dataNascita","CODICE FISCALE":"cf","INDIRIZZO RESIDENZA":"indRes","CAP RESIDENZA":"capRes","LUOGO RESIDENZA":"luogoRes","INDIRIZZO DOMICILIO":"indDom","CAP DOMICILIO":"capDom","LUOGO DOMICILIO":"luogoDom","QUALIFICA":"qualifica","STRUTTURA E/O LOCALITA' E/O INDIRIZZO":"struttura","TIPO AMBITO":"tipoAmbito","COMUNE E INDIRIZZO":"comuneIndirizzo","DATA CONTRATTO":"dataContratto","DATA AVVIO":"dataAvvio","DATA CONCLUSIONE":"dataConclusione","PROROGA TACITA FINO AL":"dataProrogaTacita","MONTE ORE TOTALE":"monteOreTot","IMPORTO ORARIO O CORPO":"importoOC","CORPO O ORARIO?":"corpoOrario","CADENZAMENTO PAGAMENTO":"cadenzamento","GIORNI DI PREAVVISO":"ggPreavviso","IMPORTO PENALE":"importoPenale","INDIRIZZO EMAIL":"email","NOTE":"note"};
+  var want={"COGNOME":"cognome","NOME":"nome","LUOGO NASCITA":"luogoNascita","DATA NASCITA":"dataNascita","CODICE FISCALE":"cf","INDIRIZZO RESIDENZA":"indRes","CAP RESIDENZA":"capRes","LUOGO RESIDENZA":"luogoRes","INDIRIZZO DOMICILIO":"indDom","CAP DOMICILIO":"capDom","LUOGO DOMICILIO":"luogoDom","QUALIFICA":"qualifica","STRUTTURA E/O LOCALITA' E/O INDIRIZZO":"struttura","TIPO AMBITO":"tipoAmbito","COMUNE E INDIRIZZO":"comuneIndirizzo","DATA CONTRATTO":"dataContratto","DATA AVVIO":"dataAvvio","DATA CONCLUSIONE":"dataConclusione","PROROGA TACITA FINO AL":"dataProrogaTacita","MONTE ORE TOTALE":"monteOreTot","IMPORTO ORARIO O CORPO":"importoOC","CORPO O ORARIO?":"corpoOrario","CADENZAMENTO PAGAMENTO":"cadenzamento","GIORNI DI PREAVVISO":"ggPreavviso","IMPORTO PENALE":"importoPenale","INDIRIZZO EMAIL":"email","NOTE":"note",
+    /* rev 35: anche le etichette nuove (le vecchie restano valide) */
+    "QUALIFICA / RUOLO":"qualifica","AMBITO DI LAVORO":"tipoAmbito","STRUTTURA (NOME ISTITUTO / CENTRO)":"struttura","MASSIMALE DI ORE":"monteOreTot","COMPENSO: ORARIO O A CORPO":"corpoOrario","PREAVVISO DI RECESSO (GIORNI)":"ggPreavviso","PENALE PER MANCATO PREAVVISO":"importoPenale","PENALE PER MANCATO PREAVVISO \u20ac":"importoPenale"};
   for(var c=0;c<hd.length;c++){
     var hh=String(hd[c]||"").replace(/\s+/g," ").replace(/^\s+|\s+$/g,"").toUpperCase();
     if(want[hh])col[want[hh]]=c;
@@ -4195,7 +4210,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 34 \u00b7 13dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 35 \u00b7 16dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}

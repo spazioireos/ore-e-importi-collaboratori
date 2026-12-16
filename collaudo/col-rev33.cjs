@@ -99,7 +99,8 @@ const xml = (file, part) => { try { return cp.execSync(`unzip -p "${file}" ${par
   rec('D05', 'Atti: importo «18,50» diventa il numero 18,5 (€), date vere, luogo di lavoro in una colonna', '18.5 · data · ISTITUTO… · SCUOLA… · PROVOPOLI…', rG ? `${rG[10]} · ${rG[5] instanceof Date ? 'data' : rG[5]} · ${rG[4]}` : 'assente',
     rG && rG[10] === 18.5 && rG[5] instanceof Date && /ISTITUTO.*SCUOLA DI PROVA.*PROVOPOLI VIA FINTA 3/.test(rG[4]));
   const nota = at.find(r => typeof r[2] === 'string' && /^Cadenzamento pagamento: MENSILE/.test(r[2]));
-  rec('D06', 'Atti: sotto l\'atto la riga con cadenzamento, preavviso, penale e note', 'Cadenzamento … · Giorni preavviso: 15 · Importo penale: € 1.000,00 · Note: …', nota ? nota[2].slice(0, 120) : 'assente', nota && /Giorni preavviso: 15/.test(nota[2]) && /Importo penale: € 1\.000,00/.test(nota[2]) && /Note: Nota di prova/.test(nota[2]));
+  /* rev 35: etichette nuove «Preavviso di recesso (giorni)» e «Penale per mancato preavviso» (attesa aggiornata, non aggirata) */
+  rec('D06', 'Atti: sotto l\'atto la riga con cadenzamento, preavviso, penale e note', 'Cadenzamento … · Preavviso di recesso (giorni): 15 · Penale per mancato preavviso: € 1.000,00 · Note: …', nota ? nota[2].slice(0, 120) : 'assente', nota && /Preavviso di recesso \(giorni\): 15/.test(nota[2]) && /Penale per mancato preavviso: € 1\.000,00/.test(nota[2]) && /Note: Nota di prova/.test(nota[2]));
   const dp = XLSX.utils.sheet_to_json(wbA.Sheets['Dati personali'], { header: 1 });
   const rD = dp.find(r => typeof r[0] === 'string' && /^DELTA PROVA/.test(r[0]));
   rec('D07', 'Dati personali: nome dell\'anagrafica diverso dal nome della scheda → detto nella cella', 'DELTA PROVA (anagrafica: DELTINI PROVA)', rD ? rD[0].replace(/\n/, ' ') : 'assente', rD && /\(anagrafica: DELTINI PROVA\)/.test(rD[0]));
@@ -118,7 +119,7 @@ const xml = (file, part) => { try { return cp.execSync(`unzip -p "${file}" ${par
   const P = {}; for (const k of Object.keys(r33.f)) P[k] = pdf(r33.f[k].p);
   const a4 = Object.keys(P).every(k => /(595\.\d* x 841\.\d*|841\.\d* x 595\.\d*) pts \(A4\)/.test(P[k].formato));
   rec('P03', 'PDF di tutti e cinque: formato A4', 'A4', Object.keys(P).map(k => `${k} ${P[k].pagine}p ${P[k].formato.replace(/ pts.*/, '')}`).join(' · '), a4);
-  const ultimaCol = { anno: 'Imp.Residuo', perdata: 'Attribuzione', credito: 'Netto euro', anag: 'Corpo o', mensile: 'N. liquidazioni' };
+  const ultimaCol = { anno: 'Imp.Residuo', perdata: 'Attribuzione', credito: 'Netto euro', anag: 'Compenso',   /* rev 35: «Corpo o orario» diventa «Compenso: orario o a corpo» (attesa aggiornata, non aggirata) */ mensile: 'N. liquidazioni' };
   const colOk = Object.keys(ultimaCol).every(k => P[k].txt.includes(ultimaCol[k]));
   rec('P04', 'PDF: l\'ultima colonna di ogni report c\'è (niente colonne tagliate)', Object.values(ultimaCol).join(' · '), Object.keys(ultimaCol).map(k => k + (P[k].txt.includes(ultimaCol[k]) ? ' ✓' : ' ✗')).join(' · '), colOk);
   rec('P05', 'PDF: «Dati al gg/mm/aa» e «Pagina 1 di N»', 'Dati al 12/12/26 · Pagina 1 di', (P.anno.txt.match(/Dati al \d\d\/\d\d\/\d\d/) || ['—'])[0] + ' · ' + (P.anno.txt.match(/Pagina 1 di \d+/) || ['—'])[0], /Dati al \d\d\/\d\d\/\d\d/.test(P.anno.txt) && /Pagina 1 di \d+/.test(P.anno.txt));

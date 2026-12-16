@@ -34,7 +34,8 @@ const avvisi = (pg, n) => pg.evaluate(n => { const i = A.d.findIndex(o => o.name
     await V.browser.close(); }
   const { browser, page } = await apri('http://127.0.0.1:8340/col/', 'r34');
   const REVF = (fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/REV_FILE="(rev\d+)"/) || [])[1];
-  T('X01 targhetta e REV_FILE ' + REVF, REVF === 'rev34' && /rev 34 · 13dic26/.test(await page.evaluate(() => document.querySelector('.revtag').textContent)));
+  /* rev 35: la revisione si legge dal file (attesa aggiornata, non aggirata) */
+  T('X01 targhetta e REV_FILE ' + REVF, /^rev\d+$/.test(REVF || '') && +REVF.slice(3) >= 34 && new RegExp('rev ' + REVF.slice(3) + ' · ').test(await page.evaluate(() => document.querySelector('.revtag').textContent)));
   /* P1 / M1 */
   let a = await avvisi(page, 'PROVA TACITA');
   T('X02 P1: con la proroga tacita fino al 31/08 le ore di luglio NON sono «oltre la conclusione»', !/ORE OLTRE/.test(a), a);
