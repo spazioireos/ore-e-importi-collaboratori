@@ -113,7 +113,8 @@ const gruppoDati = "div[style*='flex-direction:column']";
   const labB = await page.evaluate(() => Array.from(document.querySelectorAll('#bulkPannello label')).map(l => l.textContent.trim()));
   T('Y16 atto in blocco: stesse etichette nuove, vecchie assenti', ['Qualifica / ruolo', 'Ambito di lavoro', 'Struttura (nome istituto / centro)', 'Compenso: orario o a corpo', 'Massimale di ore', 'Preavviso di recesso (giorni)', 'Penale per mancato preavviso €'].every(x => labB.indexOf(x) >= 0) && vecchie.every(x => labB.indexOf(x) < 0), labB.join(' | '));
   const ob = await page.evaluate(() => Array.from(document.querySelectorAll('#bulkPannello select')).filter(x => /bulkSelChange\('qualifica'/.test(x.getAttribute('onchange')))[0].options.length);
-  T('Y17 atto in blocco: tendina qualifica con 18 voci (+ «— scegli —»)', ob === 19, ob);
+  /* seconda parte della rev 35: anche qui c'è «ALTRO…» (attesa aggiornata, non aggirata) */
+  T('Y17 atto in blocco: tendina qualifica con 18 voci (+ «— scegli —» e «ALTRO…»)', ob === 20, ob);
   await page.evaluate(() => bulkClose());
   T('Y18 nessun errore di pagina', page._errori.length === 0, page._errori.join(' | '));
   await browser.close();

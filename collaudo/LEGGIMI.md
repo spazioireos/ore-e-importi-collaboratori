@@ -114,3 +114,7 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   rev22 25 · rev25 25 · rev26 15 · rev27 19 · rev28 10 · rev29 18 · rev30 22 · rev32 17 · rev33 23 · rev34 20 · rev35 25. Attese aggiornate, non aggirate:
   `col-rev33` D06 (riga in corsivo con «Preavviso di recesso (giorni)» e «Penale per mancato preavviso») e P04 (ultima colonna dell'Excel degli atti «Compenso…»),
   `col-rev34` X01 (revisione letta dal file).
+- `col-rev35b.cjs` (rev 35, seconda parte: «Tutti i Salva», «Stesse etichette ovunque»): inventario dei pulsanti di salvataggio in copertina, scheda,
+  riepilogo anagrafiche e nelle nove finestre (solo il ✔ Salva principale, con l'aspetto comune; nessun «Salva» dentro le finestre); «ALTRO…» nel
+  «Nuovo atto su più operatori» (testo nella bozza, riaperto si vede, atto creato e salvato col ✔ Salva); etichette del riepilogo anagrafiche e
+  «Massimale di ore del periodo prorogato»; 390px. **15/0**. Attese aggiornate, non aggirate: `col-rev34` X08 (l'etichetta del periodo prorogato), `col-rev35` Y17 (20 opzioni con «ALTRO…»). Batteria sulla rev 35 completa a zero falliti (stessi numeri di sopra, col-rev35 25 e col-rev35b 15).

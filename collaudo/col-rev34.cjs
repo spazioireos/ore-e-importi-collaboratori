@@ -52,8 +52,9 @@ const avvisi = (pg, n) => pg.evaluate(n => { const i = A.d.findIndex(o => o.name
   /* campo nell'atto */
   await page.evaluate(() => { const i = A.d.findIndex(o => o.name === 'PROVA TACITA'); openS(i); A.anagOpen = true; A.attoOpen = 0; render(); });
   await page.waitForTimeout(300);
-  const campo = await page.evaluate(() => Array.from(document.querySelectorAll('label')).some(l => /Monte ore del periodo prorogato/.test(l.textContent)));
-  T('X08 nell\'atto con la proroga tacita compare «Monte ore del periodo prorogato»', campo);
+  /* rev 35: l'etichetta diventa «Massimale di ore del periodo prorogato» (Christian: «Stesse etichette ovunque»; attesa aggiornata, non aggirata) */
+  const campo = await page.evaluate(() => Array.from(document.querySelectorAll('label')).some(l => /(Monte ore|Massimale di ore) del periodo prorogato/.test(l.textContent)));
+  T('X08 nell\'atto con la proroga tacita compare il campo del periodo prorogato («Massimale di ore del periodo prorogato»)', campo);
   const vis = await page.evaluate(() => Array.from(document.querySelectorAll('.anag-alert')).map(e => e.innerText).join(' | '));
   T('X09 gli avvisi si vedono nella scheda', /ORE OLTRE LA DATA DI CONCLUSIONE \(31\/08\/2026/.test(vis), vis);
   const fs1 = await page.evaluate(() => Array.from(document.querySelectorAll('.anag-alert, .anag-alert *')).filter(e => Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize)));

@@ -29,6 +29,17 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
   3. **Tendine comuni**: `QUALIFICHE` (18 voci: aggiunte ANIMATORE / ASSISTENTE EDUCATIVO, COORDINATORE EDUCATIVO / REFERENTE, SUPERVISORE, FORMATORE, IMPIEGATO,
      IMPIEGATO DI CONCETTO / REFERENTE DI UNITÀ PRODUTTIVA, ADDETTO ALLA CUSTODIA) e `AMBITO_OPTS` (7 voci: aggiunte UFFICIO/I, ALTRO/I LUOGO/I DEL TERRITORIO).
      Le voci di prima ci sono tutte; «ALTRO…» resta.
+  4. **Seconda parte, stessa rev 35** (Christian, 16/12/2026: «adegua anche i vari box o pagine delle app» → «Tutti i Salva», «Stesse etichette ovunque»):
+     - **Inventario dei salvataggi**: in Collaboratori l'unico pulsante che salva è il «✔ Salva» principale (`sv()`, copertina e testata della scheda), già
+       rosso/giallo. Nessuna finestra ha un suo «Salva»: Nuovo operatore («Crea»), Nuovo anno («Aggiungi …»), atto in blocco («Crea l'atto…»), riga servizio
+       in blocco («Crea la riga…»), Allinea nomi («Aggiorna…»), Listino e Modello (si scrivono da soli alla modifica), Report e Per mese (scaricano) **non
+       cambiano**; il «Conferma» del PIN (sblocca, o imposta il PIN) **non cambia**. Nessun pulsante ricolorato in più.
+     - **«Nuovo atto su più operatori»**: qualifica e ambito con «ALTRO…» e la casella del testo libero come nell'atto singolo (funzione `selA` in `rMBulk`,
+       stato `window._bulkAltro`, `bulkSelChange`); stesse 18/7 voci. Un valore fuori elenco della bozza si vede nella casella.
+     - **Etichette allineate anche qui**: riepilogo anagrafiche a video («Struttura (nome istituto / centro)», «Data avvio», «Data conclusione»), la casella
+       dell'atto con la proroga tacita «Monte ore del periodo prorogato» → **«Massimale di ore del periodo prorogato»** e il suo richiamo nell'avviso
+       («scrivi nell'atto il «Massimale di ore del periodo prorogato»»). I titoli degli avvisi («MONTE ORE … SUPERATO» ecc.) non sono stati toccati.
+     **Provato**: `collaudo/col-rev35b.cjs` **15/0** (confronto con la rev 34 in `/col34/`).
   ⚠️ Diciture di Christian (etichette e voci). **Provato**: `collaudo/col-rev35.cjs` **25/0** (confronto con la rev 34 in `/col34/`; colori misurati, posizione
   a 1280 e 390px, etichette, tendine, valore di prima e valore «ALTRO…» salvati col ✔ Salva, lettera Word coi segnaposto compilati). Batteria in `collaudo/LEGGIMI.md`.
 - 📑 **rev 34 (13/12/2026, audit del sistema contrattuale; Christian: «P1, p2, p3 nu\*», autorizzati M1-M11, niente merge su `main`)**:
