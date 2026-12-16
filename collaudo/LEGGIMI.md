@@ -125,3 +125,10 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   nel paragrafo dopo lasciate come sono; modello senza graffe staccate: lettera identica alla rev 35; PDF in blocco; 0 errori. Modello INVENTATO. **10/0**.
   Batteria: `col-rev26` 15 · `col-rev34` 20 · `col-rev35` 25 · `col-rev35b` 15 · `col-a01-contr` 15 · `col-a01-base` 47, zero falliti. Attese aggiornate,
   non aggirate: `col-rev35` Y01 e Y19 (la revisione si legge dal file).
+
+## Rev 37 (16/12/2026, sul ramo di lavoro)
+- `col-rev37.cjs` (banco comune 8340, confronto con la rev 36 in `/col36/`, costruita con `localizza.py` su `git show 76ad9be:index.html`): titoli
+  «DATI PERSONALI» e «ATTI CONTRATTUALI» su fascia ambra (colori, 15px, 800, angoli), testi della pagina identici alla rev 36, ✔ Salva che salva ancora,
+  1280 e 390px senza scorrimento laterale, 0 errori. **13/0**. `COL_PNG` salva le immagini dell'anagrafica.
+  Batteria: `col-a01-base` 47 · `col-a01-graf` 47 · `col-a01-contr` 15 · `col-a01-dati` 27 + 1 non verificato · `col-a01-limiti` 7 · `col-rev29` 18 ·
+  `col-rev34` 20 · `col-rev35` 25 · `col-rev35b` 15 · `col-rev36` 10, zero falliti.
