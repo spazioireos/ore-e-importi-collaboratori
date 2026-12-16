@@ -57,7 +57,7 @@ const gruppoDati = "div[style*='flex-direction:column']";
     await V.browser.close(); }
   /* ----- rev 35 ----- */
   const { browser, page } = await apri(URL35, 'r35-a');
-  T('Y01 targhetta e REV_FILE ' + REVF, REVF === 'rev35' && /rev 35 · 16dic26/.test(await page.evaluate(() => document.querySelector('.revtag').textContent)));
+  T('Y01 targhetta e REV_FILE ' + REVF, /^rev\d+$/.test(REVF) && (await page.evaluate(() => document.querySelector('.revtag').textContent)).indexOf(REVF.replace('rev', 'rev ')) >= 0);   /* attesa letta dal file dalla rev 36 */
   // copertina
   let m = await misura(page, '.cover-body');
   T('Y02 copertina, nessuna modifica: «✔ Salvato» disabilitato, grigiolino (#e5e7eb / #9ca3af / bordo #cbd5e1), senza ombra', m && m.dis && m.bg === 'rgb(229, 231, 235)' && m.col === 'rgb(156, 163, 175)' && /rgb\(203, 213, 225\) 2px/.test(m.bord) && m.sh === 'none' && m.cur === 'default', JSON.stringify(m));
@@ -124,7 +124,7 @@ const gruppoDati = "div[style*='flex-direction:column']";
     const dd = await L.scarica(W.page, () => W.page.evaluate(() => genContratto(0, 0))); await W.page.waitForTimeout(400);
     const z = await JSZip.loadAsync(fs.readFileSync(dd.percorso)); const tx = (await z.file('word/document.xml').async('string')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
     T('Y19 lettera: {{QUALIFICA}}, {{TIPO_AMBITO}}, {{STRUTTURA}}, {{MONTE_ORE}}, {{PREAVVISO}}, {{PENALE}} compilati, nessun {{…}} rimasto',
-      /Qualifica: ADDETTO ALLE PULIZIE — ambito: SEDE SOCIETARIA — struttura: SCUOLA DI PROVA/.test(tx) && /Monte ore: 120/.test(tx) && /preavviso 15 giorni/.test(tx) && /penale 50/.test(tx) && !/\{\{/.test(tx) && /- rev35 - \d\d\.\d\d\.docx$/.test(dd.nome), tx.slice(0, 260) + ' | ' + dd.nome);
+      /Qualifica: ADDETTO ALLE PULIZIE — ambito: SEDE SOCIETARIA — struttura: SCUOLA DI PROVA/.test(tx) && /Monte ore: 120/.test(tx) && /preavviso 15 giorni/.test(tx) && /penale 50/.test(tx) && !/\{\{/.test(tx) && new RegExp('- ' + REVF + ' - \\d\\d\\.\\d\\d\\.docx$').test(dd.nome), tx.slice(0, 260) + ' | ' + dd.nome);
     T('Y20 lettera senza errori di pagina', W.page._errori.length === 0, W.page._errori.join(' | '));
     await W.browser.close(); }
   /* ----- telefono 390px ----- */

@@ -118,3 +118,10 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   riepilogo anagrafiche e nelle nove finestre (solo il ✔ Salva principale, con l'aspetto comune; nessun «Salva» dentro le finestre); «ALTRO…» nel
   «Nuovo atto su più operatori» (testo nella bozza, riaperto si vede, atto creato e salvato col ✔ Salva); etichette del riepilogo anagrafiche e
   «Massimale di ore del periodo prorogato»; 390px. **15/0**. Attese aggiornate, non aggirate: `col-rev34` X08 (l'etichetta del periodo prorogato), `col-rev35` Y17 (20 opzioni con «ALTRO…»). Batteria sulla rev 35 completa a zero falliti (stessi numeri di sopra, col-rev35 25 e col-rev35b 15).
+
+## Rev 36 (16/12/2026, sul ramo di lavoro)
+- `col-rev36.cjs` (banco comune 8340, confronto con la rev 35 in `/col35/`, costruita con `localizza.py` su `git show 3a3a67d:index.html`): graffe
+  staccate da Word («{{COGNOME}» + «}», «{» + «{NOME}}», «{{LUOGO DI RESIDENZA}» + «}») riattaccate; la rev 35 le lasciava scritte; graffe sole e una «}»
+  nel paragrafo dopo lasciate come sono; modello senza graffe staccate: lettera identica alla rev 35; PDF in blocco; 0 errori. Modello INVENTATO. **10/0**.
+  Batteria: `col-rev26` 15 · `col-rev34` 20 · `col-rev35` 25 · `col-rev35b` 15 · `col-a01-contr` 15 · `col-a01-base` 47, zero falliti. Attese aggiornate,
+  non aggirate: `col-rev35` Y01 e Y19 (la revisione si legge dal file).

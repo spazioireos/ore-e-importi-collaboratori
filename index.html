@@ -791,7 +791,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev35";
+var REV_FILE="rev36";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1440,7 +1440,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 35 \u00b7 16dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 36 \u00b7 16dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -3227,9 +3227,13 @@ function canonSegn(s){
   var n=q.join("_");
   return SEGN_SINON[n]||n;
 }
+/* rev 36: Word a volte stacca una graffa in un altro pezzo di testo («{{NOME}» + «}»): si riattacca, mai a cavallo di paragrafi, righe, celle o tabelle */
+var RE_GRAFFE_A=/\{((?:<(?!\/?w:p[ >\/])(?!\/?w:tbl)(?!\/?w:tc[ >\/])(?!\/?w:tr[ >\/])[^>]*>)+)\{/g;
+var RE_GRAFFE_C=/\}((?:<(?!\/?w:p[ >\/])(?!\/?w:tbl)(?!\/?w:tc[ >\/])(?!\/?w:tr[ >\/])[^>]*>)+)\}/g;
+function unisciGraffe(xml){return xml.replace(RE_GRAFFE_A,"{{$1").replace(RE_GRAFFE_C,"}}$1")}
 function normalizzaSegnaposto(xml){
   var re=/\{\{((?:[^<>{}]|<[^>]*>)*?)\}\}/g;
-  return xml.replace(re,function(tutto,dentro){
+  return unisciGraffe(xml).replace(re,function(tutto,dentro){
     if(dentro.indexOf("</w:p>")>=0||dentro.indexOf("<w:p ")>=0||dentro.indexOf("<w:tbl")>=0)return tutto;
     var pulito=dentro.replace(/<[^>]*>/g,"");
     if(pulito.length>0&&/^[A-Z0-9_]+$/.test(pulito)){var cs=canonSegn(pulito);return "{{"+(cs||pulito)+"}}"}   /* rev 26: anche {{LUOGO_DI_RESIDENZA}} */
@@ -4229,7 +4233,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 35 \u00b7 16dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 36 \u00b7 16dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
