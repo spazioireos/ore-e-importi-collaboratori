@@ -17,7 +17,7 @@ ore mensili per servizio, tariffe, liquidazioni con ritenuta d'acconto, residui.
      `#7f0000`, 900, 15px, alto 40px, imbottitura 8px 18px, angoli 8px, ombra) e `.btn-salvato` («✔ Salvato» non usabile: `#e5e7eb`, scritta `#9ca3af`, bordo
      `#cbd5e1`, senza ombra). **Posto**: nella testata della scheda è l'**ultimo a destra, dopo «Elimina»** (prima era il primo, prima di «+ Anno»); in copertina
      l'ultimo del gruppo DATI (dopo «⬆ Importa»). Testi identici. ⚠️ **Supera, per questo solo pulsante, la regola della rev 4 «il rosso solo per cancellare»**
-     (decisione di Christian del 16/12/2026). ⚠️ Nella testata il Salva rosso sta accanto a «Elimina» (rosso scuro `#c62828`): segnalato a Christian.
+     (decisione di Christian del 16/12/2026). Poi (Christian, 16/12/2026: «allontana Elimina dal salva») «Elimina» è il **primo** pulsante del gruppo, con 28px di spazio dopo: l'ordine nella testata è «Elimina · + Anno · ⬇ anni · ✔ Salva» (misurato: più di 150px fra i due; `col-rev35` Y06 lo controlla).
   2. **Etichette dell'atto** (Christian: «anche le etichette devono essere il più possibile uguali, salvo specificità»), nella scheda e nel «Nuovo atto su più
      operatori»: «Qualifica» → **«Qualifica / ruolo»**, «Tipo ambito» → **«Ambito di lavoro»**, «Struttura (facoltativa)» → **«Struttura (nome istituto /
      centro)»**, «Corpo o orario» → **«Compenso: orario o a corpo»**, «Monte ore» (la tendina) → **«Massimale di ore»** («N. ore» resta), «GG preavviso» →

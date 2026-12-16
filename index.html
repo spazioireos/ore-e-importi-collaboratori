@@ -1546,10 +1546,10 @@ function rSh(){
   if(propN&&propN!==(op.name||"").toUpperCase())h+='<button class="btn btn-sm" style="background:#ef6c00;color:#fff;margin-left:8px" onclick="nomeAllinea('+A.sel+')" title="In anagrafica il nominativo \u00e8 '+escHTML(propN)+'">\u270e Allinea a: '+escHTML(propN)+'</button>';
   if(A.dirty)h+='<span id="ubadge" class="unsaved">NON SALVATO</span>';
   h+='</div><div class="acts">';
+  h+='<button class="btn btn-del btn-sm" style="margin-right:28px" onclick="delOp('+A.sel+')">Elimina</button> ';   /* rev 35: «Elimina» lontano dal Salva (Christian: «allontana Elimina dal salva») */
   h+='<button class="btn btn-add-yr" onclick="prepAY()">+ Anno '+nY(op)+'</button> ';
   var aY=Object.keys(op.years).sort();for(var y=0;y<aY.length;y++)h+='<button class="btn btn-xls btn-sm" onclick="exportYear(\''+aY[y]+'\')">\u2B07 '+aY[y]+'</button> ';
-  h+='<button class="btn btn-del btn-sm" onclick="delOp('+A.sel+')">Elimina</button> ';
-  h+=salvaBtn();   /* rev 35: il Salva e' l'ultimo a destra, dopo «Elimina» */
+  h+=salvaBtn();   /* rev 35: il Salva e' l'ultimo a destra */
   h+='</div></div>';
   h+='<div class="nav-bar"><div class="nav-left">';
   h+='<button class="btn-nav" onclick="goBack()">\u2190 Torna alla lista</button>';

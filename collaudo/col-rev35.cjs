@@ -68,12 +68,13 @@ const gruppoDati = "div[style*='flex-direction:column']";
   // scheda
   await page.evaluate(() => { A.dirty = false; openS(0); }); await page.waitForTimeout(200);
   m = await misura(page, '.acts');
-  T('Y05 scheda, nessuna modifica: «✔ Salvato» grigiolino, ultimo a destra dopo «Elimina»', m && m.dis && m.bg === 'rgb(229, 231, 235)' && m.col === 'rgb(156, 163, 175)' && m.ultimo && m.destra && m.testo === '✔ Salvato', JSON.stringify(m));
+  T('Y05 scheda, nessuna modifica: «✔ Salvato» grigiolino, ultimo a destra', m && m.dis && m.bg === 'rgb(229, 231, 235)' && m.col === 'rgb(156, 163, 175)' && m.ultimo && m.destra && m.testo === '✔ Salvato', JSON.stringify(m));
   if (PNG) await page.screenshot({ path: path.join(PNG, 'col35-testata-salvato.png'), clip: { x: 0, y: 0, width: 1280, height: 120 } });
   await page.evaluate(() => { markD(); render(); });
   m = await misura(page, '.acts');
-  const elim = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.acts button')); const e = b.filter(x => x.textContent.trim() === 'Elimina')[0]; return b.indexOf(e) === b.length - 2; });
-  T('Y06 scheda, modifiche: «✔ Salva» rosso/giallo, l\'ultimo a destra, subito dopo «Elimina»', m && !m.dis && m.bg === 'rgb(225, 6, 0)' && m.col === 'rgb(255, 230, 0)' && m.ultimo && m.destra && elim, JSON.stringify(m));
+  const elim = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.acts button')); const e = b.filter(x => x.textContent.trim() === 'Elimina')[0], sv = b[b.length - 1];
+    return b.indexOf(e) === 0 && sv.getBoundingClientRect().left - e.getBoundingClientRect().right > 150; });   /* «Elimina» lontano dal Salva: primo del gruppo, a più di 150px */
+  T('Y06 scheda, modifiche: «✔ Salva» rosso/giallo, l\'ultimo a destra; «Elimina» primo del gruppo, lontano', m && !m.dis && m.bg === 'rgb(225, 6, 0)' && m.col === 'rgb(255, 230, 0)' && m.ultimo && m.destra && elim, JSON.stringify(m));
   if (PNG) await page.screenshot({ path: path.join(PNG, 'col35-testata-salva.png'), clip: { x: 0, y: 0, width: 1280, height: 120 } });
   // modulo dell'atto
   await page.evaluate(() => { A.anagOpen = true; A.attoOpen = 0; render(); }); await page.waitForTimeout(250);
