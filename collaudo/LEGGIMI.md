@@ -132,3 +132,13 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   1280 e 390px senza scorrimento laterale, 0 errori. **13/0**. `COL_PNG` salva le immagini dell'anagrafica.
   Batteria: `col-a01-base` 47 · `col-a01-graf` 47 · `col-a01-contr` 15 · `col-a01-dati` 27 + 1 non verificato · `col-a01-limiti` 7 · `col-rev29` 18 ·
   `col-rev34` 20 · `col-rev35` 25 · `col-rev35b` 15 · `col-rev36` 10, zero falliti.
+
+## Rev 38 (17/12/2026, sul ramo di lavoro)
+- `col-rev38.cjs` (banco comune 8340, confronto con la rev 37 in `/col37/`, costruita con `localizza.py` su `git show 1e81e09:index.html`): «✔ Salva» nella
+  riga del titolo del riquadro DATI in copertina; nelle cinque finestre che creano/salvano (Nuovo operatore, Aggiungi anno, Riga servizio in blocco, Allinea
+  nomi, Atto in blocco) il pulsante d'azione in alto a destra, rosso (grigiolino e disabilitato con 0 selezionati), fermo in cima scorrendo la finestra;
+  «Annulla» in fondo, morello con scritta gialla, che chiude senza cambiare i dati; ogni pulsante fa ancora il suo lavoro; 390px; 0 errori. **52/0**.
+  `COL_PNG` salva le anteprime (a densità 2: `nuovoContesto` accetta ora `dsf`, di serie 1).
+  Batteria: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 · `col-rev35` 25 ·
+  `col-rev35b` 15 · `col-rev36` 10 · `col-rev37` 13, zero falliti. Attesa aggiornata, non aggirata: `col-a01-base` C01/C02 (il titolo DATI sta in una riga
+  con il ✔ Salva: si contano i pulsanti di tutto il gruppo, sempre 18).

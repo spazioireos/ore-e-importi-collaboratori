@@ -368,6 +368,16 @@ table td{padding:1px 4px}
    «✔ Salvato» (non usabile) grigiolino. Supera, per questo solo pulsante, la regola «il rosso solo per cancellare» della rev 4. */
 .btn.btn-salva,.btn.btn-salva:not(table *){background:#e10600 !important;color:#ffe600 !important;border:2px solid #7f0000 !important;font-weight:900 !important;font-size:15px !important;min-height:40px !important;padding:8px 18px !important;border-radius:8px !important;box-shadow:0 2px 6px rgba(0,0,0,.3) !important;cursor:pointer}
 .btn.btn-salva:hover{background:#c00500 !important}
+.btn.btn-salva:disabled,.btn.btn-salva:disabled:not(table *),.btn.btn-salva:disabled:hover{background:#e5e7eb !important;color:#9ca3af !important;border:2px solid #cbd5e1 !important;box-shadow:none !important;cursor:default}
+/* rev 38 (17/12/2026, Christian: «fai subito i Salva spostati in alto a destra del loro riquadro (usa il rosso acceso come colore pulsante) e «Annulla» lascialo in fondo
+   con pulsante morello e scritta gialla. Se non utilizzabili siano grigiolini»): nelle finestre il pulsante che crea/salva sta nella riga del titolo, a destra,
+   ferma in cima anche scorrendo la finestra (sticky); «Annulla» resta in fondo, morello con scritta gialla. */
+.modal .m-testa{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;position:sticky;top:-16px;z-index:5;background:#fff;padding:4px 0 6px}
+.modal .m-testa h3{margin:0}
+.modal .m-testa .btn{margin-left:auto}
+.btn.btn-annulla-main,.btn.btn-annulla-main:not(table *){background:#5b2a6b !important;color:#ffe600 !important;border:2px solid #3b1846 !important;font-weight:800 !important;font-size:14px !important;min-height:36px !important;padding:6px 16px !important;border-radius:8px !important;cursor:pointer}
+.btn.btn-annulla-main:hover{background:#4a2058 !important}
+.btn.btn-annulla-main:disabled,.btn.btn-annulla-main:disabled:not(table *),.btn.btn-annulla-main:disabled:hover{background:#e5e7eb !important;color:#9ca3af !important;border:2px solid #cbd5e1 !important;cursor:default}
 .btn.btn-salvato,.btn.btn-salvato:not(table *){background:#e5e7eb !important;color:#9ca3af !important;border:2px solid #cbd5e1 !important;font-weight:900 !important;font-size:15px !important;min-height:40px !important;padding:8px 18px !important;border-radius:8px !important;box-shadow:none !important;cursor:default}
 /* rev 37 (16/12/2026, Christian «Stessa grafica dei riquadri» → Nu*): titoli delle sezioni dell'anagrafica a fascia ambra, come Titolari, Anagrafiche e Dipendenti */
 .sez-banda.sez-banda[style]{display:block;background:#fef3c7!important;color:#78350f!important;font-weight:800!important;font-size:15px!important;padding:5px 10px!important;border-radius:9px 9px 0 0;border:1px solid #e2c98a;margin:8px 0 6px!important;letter-spacing:0;line-height:1.25}
@@ -794,7 +804,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev37";
+var REV_FILE="rev38";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1443,7 +1453,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 37 \u00b7 16dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 38 \u00b7 17dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -1457,15 +1467,17 @@ function rCov(){
   h+='</select>';
   h+='</div>';
   // ===== PULSANTIERA A GRUPPI =====
-  var grp=function(tit,col){return '<div style="display:flex;flex-direction:column;gap:3px;padding:5px 9px;border:1px solid #d7dde5;border-radius:6px;background:#fff"><div style="font-size:12.5px;font-weight:800;color:'+col+'">'+tit+'</div><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">'};
+  var grp=function(tit,col,dx){   /* rev 38: dx = pulsante nella riga del titolo, a destra (il Salva del gruppo DATI) */
+    var t='<div style="font-size:12.5px;font-weight:800;color:'+col+'">'+tit+'</div>';
+    if(dx)t='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+t+dx+'</div>';
+    return '<div style="display:flex;flex-direction:column;gap:3px;padding:5px 9px;border:1px solid #d7dde5;border-radius:6px;background:#fff">'+t+'<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">'};
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 9px">';
 
   // DATI
-  h+=grp('DATI','#1b5e20');
+  h+=grp('DATI','#1b5e20',salvaBtn());   /* rev 38: il Salva in alto a destra del riquadro DATI */
   h+='<button class="btn btn-new btn-sm" onclick="A.modal=\'newop\';render()">+ Aggiungi operatore</button>';
   h+='<button class="btn btn-sm" style="background:#2f6fae;color:#fff" onclick="expJSON()" title="Scarica un backup completo: dati e modello del contratto">\u2b07 Backup</button>';
   h+='<button class="btn btn-sm" style="background:#fff;border:1px solid #2f6fae;color:#1f4e82" onclick="impJSON()" title="Ripristina i dati da un file di backup">\u2b06 Importa</button>';
-  h+=salvaBtn();   /* rev 35: il Salva e' l'ultimo del gruppo, a destra */
   h+='</div></div>';
 
   // FOGLI ORE (SOLA LETTURA: suggerimento ore)
@@ -1812,9 +1824,11 @@ function rYB(idx,yr,ci){
   return h;
 }
 // MODALS
+/* rev 38: riga del titolo della finestra con il pulsante che crea/salva a destra (rosso, grigiolino se non utilizzabile) */
+function mTesta(tit,bott){return '<div class="m-testa"><h3>'+tit+'</h3>'+bott+'</div>'}
 function rMNO(){
   var h='<div class="modal-overlay" onclick="if(event.target===this){A.modal=null;render()}" onkeydown="if(event.key===\'Escape\'){A.modal=null;render()}">';
-  h+='<div class="modal" role="dialog" aria-modal="true"><h3>Nuovo Operatore</h3>';
+  h+='<div class="modal" role="dialog" aria-modal="true">'+mTesta('Nuovo Operatore','<button class="btn btn-new btn-salva" onclick="creaOp()">Crea</button>');
   if(A.daAna){   /* rev 31: scheda da creare per una persona di Anagrafiche: il nome e' il legame, non si cambia qui */
     h+='<div class="cf-info" style="background:#ecfdf5;border-color:#86efac;color:#14532d">\ud83d\uddc2 Persona di <b>Anagrafiche</b>: il nome resta quello (serve a collegarla) e i dati personali arriveranno da l\u00ec.</div>';
     h+='<label>Cognome e Nome</label><input id="nN" value="'+escHTML(A.daAna)+'" readonly style="background:#f1f5f9;border-color:#cbd5e1;color:#334155">';
@@ -1826,8 +1840,7 @@ function rMNO(){
   h+='<label>Costo orario \u20ac</label><input id="nR" type="text" inputmode="decimal" value="18,00">';
   h+='<label>Anno iniziale</label><input id="nYr" type="number" value="2025">';
   h+='<label>Servizio principale</label><input id="nV" placeholder="Es. 2025 CAM MUN1">';
-  h+='<div class="ma"><button class="btn btn-back" onclick="A.modal=null;A.daAna=null;render()">Annulla</button>';
-  h+='<button class="btn btn-new" onclick="creaOp()">Crea</button></div></div></div>';return h;
+  h+='<div class="ma"><button class="btn btn-back btn-annulla-main" onclick="A.modal=null;A.daAna=null;render()">Annulla</button></div></div></div>';return h;
 }
 function rMNY(){
   var op=A.d[A.sel];var ny=nY(op);var yrs=gY(op);var lastY=yrs[yrs.length-1];
@@ -1835,7 +1848,7 @@ function rMNY(){
   var prevSvcs=op.years[lastY]?op.years[lastY].services:[];
   var svcList='';for(var s=0;s<prevSvcs.length;s++){svcList+='<br>\u2022 '+(prevSvcs[s].name||'Serv.'+(s+1))+' @ \u20ac'+n2(prevSvcs[s].rate)}
   var h='<div class="modal-overlay" onclick="if(event.target===this){A.modal=null;render()}" onkeydown="if(event.key===\'Escape\'){A.modal=null;render()}">';
-  h+='<div class="modal" role="dialog" aria-modal="true"><h3>Aggiungi Anno '+ny+'</h3>';
+  h+='<div class="modal" role="dialog" aria-modal="true">'+mTesta('Aggiungi Anno '+ny,'<button class="btn btn-new btn-salva" onclick="confAY('+ny+')">Aggiungi '+ny+'</button>');
   h+='<p style="font-size:14px;color:#555;margin-bottom:6px">Operatore: <strong>'+escHTML(op.name)+'</strong></p>';
   if(cl&&cl.oreRes!==0){
     h+='<div class="cf-info"><strong>\u26a0 Residuo dal '+lastY+':</strong><br>';
@@ -1844,8 +1857,7 @@ function rMNY(){
   } else {h+='<div class="cf-info" style="background:#e8f5e9;border-color:#66bb6a">\u2705 Nessun residuo dal '+lastY+'</div>'}
   if(svcList){h+='<div class="cf-info" style="background:#e1f5fe;border-color:#4fc3f7"><strong>Servizi duplicati dal '+lastY+':</strong>'+svcList+'</div>'}
   h+='<label>Costo orario predefinito \u20ac per '+ny+'</label><input id="nyR" type="text" inputmode="decimal" value="'+n2(R2(defRt))+'">';
-  h+='<div class="ma"><button class="btn btn-back" onclick="A.modal=null;render()">Annulla</button>';
-  h+='<button class="btn btn-new" onclick="confAY('+ny+')">Aggiungi '+ny+'</button></div></div></div>';return h;
+  h+='<div class="ma"><button class="btn btn-back btn-annulla-main" onclick="A.modal=null;render()">Annulla</button></div></div></div>';return h;
 }
 
 // ===== ATTO IN BLOCCO =====
@@ -1984,7 +1996,8 @@ function svcCrea(){
 function rMSvcBlocco(){
   var l=listLeggi();
   var h='<div class="modal-overlay"><div class="modal" style="width:820px;max-width:97vw;max-height:92vh;overflow-y:auto">';
-  h+='<h3>\u2795 Riga servizio su pi\u00f9 operatori</h3>';
+  var nSvc=svcConta();
+  h+=mTesta('\u2795 Riga servizio su pi\u00f9 operatori','<button class="btn btn-new btn-salva" onclick="svcCrea()"'+(nSvc?'':' disabled title="Non hai selezionato nessun operatore."')+'>Crea la riga sui '+nSvc+' selezionati</button>');
   h+='<div style="font-size:11px;color:#666;margin-bottom:10px">Crea a ciascuno la riga nella tabella ore, gi\u00e0 con nome e importo. Restano da inserire solo le ore mensili.</div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:10px">';
   h+='<div style="display:flex;flex-direction:column;gap:1px"><label style="font-size:9px;font-weight:700;color:#555">Servizio</label>';
@@ -2034,8 +2047,7 @@ function rMSvcBlocco(){
     h+='<td style="padding:2px 6px;text-align:right;font-size:10px;color:'+(ha?'#e65100':'#bbb')+'">'+(ha?'gi\u00e0 presente':'')+'</td></tr>';
   }
   h+='</tbody></table></div>';
-  h+='<div class="ma"><button class="btn" style="background:#eceff1" onclick="A.svcb=null;A.modal=null;render()">Annulla</button>';
-  h+='<button class="btn btn-new" onclick="svcCrea()">Crea la riga sui '+svcConta()+' selezionati</button></div>';
+  h+='<div class="ma"><button class="btn btn-annulla-main" onclick="A.svcb=null;A.modal=null;render()">Annulla</button></div>';
   h+='</div></div>';
   return h;
 }
@@ -2416,7 +2428,7 @@ function rMNomi(){
   var l=nomiDiscordanti();
   var n=0;for(var k=0;k<l.length;k++){if(A.nomi.sel[l[k].i])n++}
   var h='<div class="modal-overlay"><div class="modal" style="width:760px;max-width:97vw;max-height:90vh;overflow-y:auto">';
-  h+='<h3>\u270e Allinea i nominativi</h3>';
+  h+=mTesta('\u270e Allinea i nominativi','<button class="btn btn-new btn-salva" onclick="nomiApplica()"'+(n?'':' disabled title="Non hai selezionato nessun nominativo."')+'>Aggiorna i '+n+' selezionati</button>');
   h+='<div style="font-size:12px;color:#666;margin-bottom:10px">Il nominativo della scheda arriva dal foglio ore; cognome e nome dell\'anagrafica arrivano dall\'Excel. Qui allinei il primo al secondo.</div>';
   h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">';
   h+='<button class="btn btn-sm" style="background:#64748b;color:#fff" onclick="nomiTutti(true)">tutti</button>';
@@ -2434,8 +2446,7 @@ function rMNomi(){
     h+='<td style="padding:3px 6px;font-weight:700;cursor:pointer" onclick="nomiToggle('+r.i+')">'+escHTML(r.proposto)+'</td></tr>';
   }
   h+='</tbody></table></div>';
-  h+='<div class="ma"><button class="btn" style="background:#eceff1" onclick="A.nomi=null;A.modal=null;render()">Annulla</button>';
-  h+='<button class="btn btn-new" onclick="nomiApplica()">Aggiorna i '+n+' selezionati</button></div>';
+  h+='<div class="ma"><button class="btn btn-annulla-main" onclick="A.nomi=null;A.modal=null;render()">Annulla</button></div>';
   h+='</div></div>';
   return h;
 }
@@ -2653,7 +2664,8 @@ function rMBulk(){
     return h2+'</div>';
   };
   var h='<div class="modal-overlay"><div class="modal" id="bulkPannello" style="width:920px;max-width:97vw;max-height:92vh;overflow-y:auto">';
-  h+='<h3>\ud83d\udccb Nuovo atto su pi\u00f9 operatori</h3>';
+  var nBk=bulkConta();
+  h+=mTesta('\ud83d\udccb Nuovo atto su pi\u00f9 operatori','<button class="btn btn-new btn-salva" onclick="bulkCrea()"'+(nBk?'':' disabled title="Non hai selezionato nessun operatore."')+'>Crea l\'atto sui '+nBk+' selezionati</button>');
   h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">';
   h+='<span style="font-size:11px;color:#666">Compila le condizioni una volta sola, scegli a chi applicarle e ritocca solo gli importi diversi.</span>';
   var spiaT="la bozza si salva da s\u00e9 a ogni modifica",spiaC="#78909c";
@@ -2741,8 +2753,7 @@ function rMBulk(){
     h+='</td></tr>';
   }
   h+='</tbody></table></div>';
-  h+='<div class="ma"><button class="btn" style="background:#eceff1" onclick="bulkClose()">Annulla</button>';
-  h+='<button class="btn btn-new" onclick="bulkCrea()">Crea l\'atto sui '+bulkConta()+' selezionati</button></div>';
+  h+='<div class="ma"><button class="btn btn-annulla-main" onclick="bulkClose()">Annulla</button></div>';
   h+='</div></div>';
   return h;
 }
@@ -4236,7 +4247,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 37 \u00b7 16dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 38 \u00b7 17dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}

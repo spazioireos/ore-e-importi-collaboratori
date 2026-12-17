@@ -63,9 +63,11 @@ const seed = [
     document.querySelectorAll('.cover-body > div').forEach(() => {});
     const tit = ['DATI', 'FOGLI ORE', 'ANAGRAFICHE', 'CONTRATTI', 'REPORT'];
     document.querySelectorAll('div').forEach(d => {
-      const f = d.firstElementChild;
-      if (f && f.tagName === 'DIV' && tit.includes(f.textContent.trim()) && d.children.length === 2 && f.style.fontWeight === '800') {
-        out.push({ t: f.textContent.trim(), n: d.children[1].querySelectorAll('button').length });
+      let f = d.firstElementChild;
+      // rev 38: nel gruppo DATI il titolo sta in una riga con il ✔ Salva a destra (si contano anche i pulsanti della riga del titolo)
+      if (f && f.tagName === 'DIV' && f.children.length === 2 && f.firstElementChild.tagName === 'DIV' && f.firstElementChild.style.fontWeight === '800') f = f.firstElementChild;
+      if (f && f.tagName === 'DIV' && tit.includes(f.textContent.trim()) && d.children.length === 2 && d.children[1].tagName === 'DIV' && f.style.fontWeight === '800') {
+        out.push({ t: f.textContent.trim(), n: d.querySelectorAll('button').length });
       }
     });
     return out;

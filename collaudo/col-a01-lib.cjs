@@ -27,7 +27,7 @@ function op(name, years, extra) { return Object.assign({ sheet: name, name, year
 // Contesto con PIN già impostato e dati seminati UNA volta (guardia __semina_id).
 async function nuovoContesto(browser, opt) {
   opt = opt || {};
-  const ctx = await browser.newContext({ viewport: opt.viewport || { width: 1500, height: 950 }, acceptDownloads: true, locale: 'it-IT' });
+  const ctx = await browser.newContext({ viewport: opt.viewport || { width: 1500, height: 950 }, deviceScaleFactor: opt.dsf || 1, acceptDownloads: true, locale: 'it-IT' });
   await ctx.addInitScript(o => {
     try {
       if (o.fakeSeed) window.__FAKEFB_SEED__ = o.fakeSeed;
