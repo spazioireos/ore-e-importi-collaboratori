@@ -4479,12 +4479,14 @@ var st=document.createElement('style');st.textContent=
 'button[data-col=xls]:not(:disabled){background:#008B29!important;color:#fff!important;box-shadow:inset 0 0 0 2px #00611d!important;border-color:#00611d!important;font-weight:700!important}'+
 'button[data-col=doc]:not(:disabled){background:#154889!important;color:#fff!important;box-shadow:inset 0 0 0 2px #0e3460!important;border-color:#0e3460!important;font-weight:700!important}'+
 'button[data-col=del]:not(:disabled){background:#960018!important;color:#fff!important;box-shadow:inset 0 0 0 2px #5e000f!important;border-color:#5e000f!important;font-weight:700!important}'+
+'button[data-col=ann]:not(:disabled){background:#5b2a6b!important;color:#ffe600!important;box-shadow:inset 0 0 0 2px #3b1846!important;border-color:#3b1846!important;font-weight:800!important}'+
 'button[data-col=alt]:not(:disabled){background:#d8cdb0!important;color:#5b2a6b!important;box-shadow:inset 0 0 0 2px #a08f65!important;border-color:#a08f65!important;font-weight:700!important}'+
-'button[data-col=xls]:disabled,button[data-col=doc]:disabled,button[data-col=del]:disabled,button[data-col=alt]:disabled{background:#e5e7eb!important;color:#9ca3af!important;border-color:#cbd5e1!important;box-shadow:none!important}';
+'button[data-col=xls]:disabled,button[data-col=doc]:disabled,button[data-col=del]:disabled,button[data-col=alt]:disabled,button[data-col=ann]:disabled{background:#e5e7eb!important;color:#9ca3af!important;border-color:#cbd5e1!important;box-shadow:none!important}';
 document.head.appendChild(st);
 function colTipo(b){
  var t=(b.innerText||b.textContent||'').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,''),ti=b.title||'',bg=getComputedStyle(b).backgroundColor.replace(/\s/g,'');
  if(b.hasAttribute('data-col-tieni'))return 'keep';
+ if(/Annulla/.test(t))return 'ann';                                                   /* Christian, 18/12/2026: «Annulla, se presente, sia sempre morello» */
  if(/btn-salva|btn-salvato|btn-annulla-main/.test(b.className))return 'keep';             /* Salva rosso, Salvato grigiolino, Annulla morello */
  if(bg==='rgb(225,6,0)'||bg==='rgb(91,42,107)')return 'keep';
  if(!t)return 'keep';
