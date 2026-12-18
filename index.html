@@ -804,7 +804,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev38";
+var REV_FILE="rev39";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1453,7 +1453,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 38 \u00b7 17dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 39 \u00b7 18dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -4247,7 +4247,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 38 \u00b7 17dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 39 \u00b7 18dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4468,6 +4468,40 @@ window.foLogin=foLogin;window.foLogout=foLogout;
 
 var _origRender=render;render=function(){_origRender();setTimeout(applyZeroStyle,0)};render();
 try{foInit();}catch(e){}
+</script>
+<script>
+/* rev 39 (Christian, 18/12/2026, come USOINT ver187, Dipendenti ver243 e Fogli ore rev 47): colori dei pulsanti uguali in tutte le app.
+   Excel (scaricare o caricare) = verde RAL 6037, Word e contratti = blu RAL 5005, cancellare = rosso #960018, tutti gli altri = tortora chiaro
+   con scritta morello in grassetto. Restano come sono i pulsanti con indicazioni gia' date: Salva rosso, «Salvato» grigiolino, Annulla morello
+   (rev 35/38), la scelta «Data singola / Intervallo» e le frecce ▲ ▼ dei servizi. Il colore si mette con l'attributo data-col sui soli <button>. */
+(function(){
+var st=document.createElement('style');st.textContent=
+'button[data-col=xls]:not(:disabled){background:#008B29!important;color:#fff!important;box-shadow:inset 0 0 0 2px #00611d!important;border-color:#00611d!important;font-weight:700!important}'+
+'button[data-col=doc]:not(:disabled){background:#154889!important;color:#fff!important;box-shadow:inset 0 0 0 2px #0e3460!important;border-color:#0e3460!important;font-weight:700!important}'+
+'button[data-col=del]:not(:disabled){background:#960018!important;color:#fff!important;box-shadow:inset 0 0 0 2px #5e000f!important;border-color:#5e000f!important;font-weight:700!important}'+
+'button[data-col=alt]:not(:disabled){background:#d8cdb0!important;color:#5b2a6b!important;box-shadow:inset 0 0 0 2px #a08f65!important;border-color:#a08f65!important;font-weight:700!important}'+
+'button[data-col=xls]:disabled,button[data-col=doc]:disabled,button[data-col=del]:disabled,button[data-col=alt]:disabled{background:#e5e7eb!important;color:#9ca3af!important;border-color:#cbd5e1!important;box-shadow:none!important}';
+document.head.appendChild(st);
+function colTipo(b){
+ var t=(b.innerText||b.textContent||'').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,''),ti=b.title||'',bg=getComputedStyle(b).backgroundColor.replace(/\s/g,'');
+ if(b.hasAttribute('data-col-tieni'))return 'keep';
+ if(/btn-salva|btn-salvato|btn-annulla-main/.test(b.className))return 'keep';             /* Salva rosso, Salvato grigiolino, Annulla morello */
+ if(bg==='rgb(225,6,0)'||bg==='rgb(91,42,107)')return 'keep';
+ if(!t)return 'keep';
+ if(/^[\u25b2\u25bc]$/.test(t))return 'keep';                                                /* frecce dei servizi */
+ if(/^(Data singola|Intervallo)$/.test(t))return 'keep';                                      /* scelta del periodo del report */
+ if(/Excel|xlsx|^\u2b07 \d{4}$|Per data$|Per mese$|Credito per progetto|Importa anagrafiche/i.test(t))return 'xls';
+ if(/Word|docx|Contratti in blocco|Lettera$|modello/i.test(t)&&!/^[\u00d7\u2716\u2715]$/.test(t))return 'doc';
+ if(/Elimina|\ud83d\uddd1|Svuota|^Togli|Cancella|Rimuovi|Azzera/.test(t))return 'del';
+ if(/^[\u00d7\u2716\u2715]$/.test(t)&&(/Elimina|Rimuov|Togli/.test(ti)||/btn-del-row/.test(b.className)))return 'del';
+ if(/btn-del-yr|btn-del-row|btn-del\b/.test(b.className))return 'del';
+ return 'alt';
+}
+var att=false;
+function colGiro(){att=false;var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){var b=bs[i],t=b.textContent+'|'+b.title+'|'+b.className;if(b.getAttribute('data-colt')===t&&b.hasAttribute('data-col'))continue;b.setAttribute('data-colt',t);b.setAttribute('data-col',colTipo(b));}}
+function avvia(){colGiro();new MutationObserver(function(){if(!att){att=true;requestAnimationFrame(colGiro)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});}
+if(document.body)avvia();else document.addEventListener('DOMContentLoaded',avvia);
+})();
 </script>
 </body>
 </html>
