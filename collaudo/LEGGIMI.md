@@ -142,3 +142,13 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   Batteria: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 · `col-rev35` 25 ·
   `col-rev35b` 15 · `col-rev36` 10 · `col-rev37` 13, zero falliti. Attesa aggiornata, non aggirata: `col-a01-base` C01/C02 (il titolo DATI sta in una riga
   con il ✔ Salva: si contano i pulsanti di tutto il gruppo, sempre 18).
+
+## Rev 39 (18/12/2026, su `main` dal 18/12/2026: «Nu\*» sull'anteprima)
+- `col-rev39.cjs` (banco comune 8340, confronto con la rev 38 in `/col38/`, costruita con `localizza.py` su `git show 4cd2dac:index.html`): colori dei pulsanti
+  come le altre app (Excel verde RAL 6037, Word/contratti blu RAL 5005, cancellare rosso #960018, ogni «Annulla» morello con scritta gialla, gli altri tortora con
+  scritta morello); scritte dei pulsanti e larghezza della pagina identiche alla rev 38 in copertina e nella scheda; ✔ Salva, ▲ ▼, «Data singola / Intervallo», Crea
+  e l'«Annulla» già morello delle finestre esattamente come prima (bordo compreso); «Annulla» del Report per data e «Annulla rettifica» ora morello; Elimina e
+  Annulla rettifica chiedono ancora conferma; «⬇ 2026» scarica ancora; contrasti; 390px; 0 errori. **24/0**. `COL_PNG` salva le anteprime.
+  Batteria: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 · `col-rev21` 53 + 1
+  informativo · `rev22` 25 · `rev25` 25 · `rev26` 15 · `rev27` 19 · `rev28` 10 · `rev29` 18 · `rev30` 22 · `rev32` 17 · `rev33` 23 · `rev34` 20 · `rev35` 25 ·
+  `rev35b` 15 · `rev36` 10 · `rev37` 13 · `rev38` 52, zero falliti. Nessuna attesa da aggiornare.
