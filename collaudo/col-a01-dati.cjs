@@ -31,7 +31,7 @@ async function importa(page, contenuto, risposte) {
   const page = await L.nuovaPagina(ctx);
   await L.apri(page);
   // backup
-  const b = await L.scarica(page, () => page.click('text=⬇ Backup'));
+  const b = await L.scarica(page, () => page.click('button:text-matches("^\\\\S* ?Backup$")'));
   const bk = JSON.parse(fs.readFileSync(b.percorso, 'utf8'));
   rec('B01', 'Backup JSON: formato e schema', 'formato opoc-3, versione 3, 2 operatori', `${b.nome}: formato ${bk.formato}, versione ${bk.versione}, operatori ${bk.operatori && bk.operatori.length}`, bk.formato === 'opoc-3' && bk.versione === 3 && bk.operatori.length === 2);
   const lsPrima = await L.ls(page, 'spazioireos_opoc');

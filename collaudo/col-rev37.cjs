@@ -44,7 +44,8 @@ async function giro(browser, url, w, id) {
     rec('Y04-' + k, `${t}: 15px, 800, angoli arrotondati`, '15px · 800 · 9px', `${s.fs} · ${s.fw} · ${s.rad}`, s.fs === '15px' && s.fw === '800' && s.rad === '9px');
   }
   rec('Y05', 'DATI PERSONALI a tutta larghezza della sezione', '> 1000px a 1280', Math.round(n.stile.dp.w), n.stile.dp.w > 1000);
-  const pulisci = t => t.replace(/rev \d+ · \d+\w+\d+/g, '');
+  const pulisci = t => t.replace(/rev \d+ · \d+\w+\d+/g, '').replace(/[\u2190-\u21ff\u2300-\u23ff\u25a0-\u27bf\u2900-\u29ff\u2b00-\u2bff\ufe0f]|[\u{1F300}-\u{1FAFF}]/gu, '').replace(/^\+ /gm, '').replace(/[ \t]+/g, ' ').replace(/^ /gm, ''); // rev 40: le icone si tolgono prima del confronto
+  if (process.env.DIF37) { const a = pulisci(n.testo).split('\n'), c = pulisci(v.testo).split('\n'); for (let i = 0; i < Math.max(a.length, c.length); i++) if (a[i] !== c[i]) console.log('DIF', i, JSON.stringify(c[i]), JSON.stringify(a[i])); }
   rec('Y06', 'testi della pagina identici alla rev 36 (salvo la targhetta)', 'uguali', pulisci(n.testo) === pulisci(v.testo) ? 'uguali' : 'diversi', pulisci(n.testo) === pulisci(v.testo));
   rec('Y07', '1280px: nessuno scorrimento laterale', `${n.largh.cw}`, n.largh.sw, n.largh.sw <= n.largh.cw);
   // salvataggio ancora funzionante

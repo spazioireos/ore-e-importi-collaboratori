@@ -144,6 +144,9 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   con il ✔ Salva: si contano i pulsanti di tutto il gruppo, sempre 18).
 
 ## Rev 39 (18/12/2026, su `main` dal 18/12/2026: «Nu\*» sull'anteprima)
+- `col-rev40.cjs` (banco comune 8340, confronto con la rev 39 in `/col39/`, costruita con `localizza.py` su `origin/main` della rev 39): icone colorate sui
+  pulsanti tortora fuori dalle tabelle (copertina, scheda, report, nuovo operatore): stessi pulsanti salvo le icone, stessi colori e `data-col`, cambiano solo i tortora,
+  larghezza identica, nessuna icona doppia dopo `render()`, «⬇️ Backup» scarica ancora, 390px, 0 errori. **25/0**.
 - `col-rev39.cjs` (banco comune 8340, confronto con la rev 38 in `/col38/`, costruita con `localizza.py` su `git show 4cd2dac:index.html`): colori dei pulsanti
   come le altre app (Excel verde RAL 6037, Word/contratti blu RAL 5005, cancellare rosso #960018, ogni «Annulla» morello con scritta gialla, gli altri tortora con
   scritta morello); scritte dei pulsanti e larghezza della pagina identiche alla rev 38 in copertina e nella scheda; ✔ Salva, ▲ ▼, «Data singola / Intervallo», Crea

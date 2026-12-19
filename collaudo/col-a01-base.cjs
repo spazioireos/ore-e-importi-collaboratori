@@ -132,7 +132,7 @@ const seed = [
   await si.fill('SERV Z RINOMINATO'); await si.press('Tab'); await page.waitForTimeout(150);
   rec('N09', 'Rinomina servizio', 'SERV Z RINOMINATO', await page.evaluate(() => A.d[A.sel].years['2026'].services[0].name), (await page.evaluate(() => A.d[A.sel].years['2026'].services[0].name)) === 'SERV Z RINOMINATO');
   // aggiungi / elimina servizio
-  await page.click('text=+ Aggiungi servizio'); await page.waitForTimeout(100);
+  await page.click('button:has-text("Aggiungi servizio")'); await page.waitForTimeout(100);
   let ns = await page.evaluate(() => A.d[A.sel].years['2026'].services.length);
   page._risposte.push(false);
   await page.evaluate(() => delSvc(A.sel, '2026', 1));
@@ -182,7 +182,7 @@ const seed = [
   // goBack con modifiche
   await page.evaluate(() => { const i = A.d.findIndex(o => o.name === 'ZETA NUOVO'); openS(i); });
   await page.evaluate(() => { A.d[A.sel].years['2026'].services[0].hours[6] = 2; markD(); });
-  page._risposte.push(false); await page.click('text=← Torna alla lista').catch(async () => page.evaluate(() => goBack()));
+  page._risposte.push(false); await page.click('button:has-text("Torna alla lista")').catch(async () => page.evaluate(() => goBack()));
   const rimasto = await page.evaluate(() => A.v);
   const avviso = page._dialoghi.slice(-1)[0];
   rec('S06', 'Uscire dalla scheda con modifiche chiede conferma', 'confirm «Modifiche non salvate» e resta nella scheda', (avviso && avviso.msg) + ' / v=' + rimasto, avviso && /non salvate/i.test(avviso.msg) && rimasto === 'sheet');
