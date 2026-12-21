@@ -143,7 +143,7 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   `col-rev35b` 15 · `col-rev36` 10 · `col-rev37` 13, zero falliti. Attesa aggiornata, non aggirata: `col-a01-base` C01/C02 (il titolo DATI sta in una riga
   con il ✔ Salva: si contano i pulsanti di tutto il gruppo, sempre 18).
 
-## Rev 41 (21/12/2026, sul ramo di lavoro)
+## Rev 41 (21/12/2026, su `main` dal 21/12/2026: «Nu\*» sull'anteprima)
 - `col-rev41.cjs` (banco comune 8340, confronto con la rev 40 in `/col40/`, costruita con `localizza.py` su `git show 473b073:index.html`): «✔ Salva» ultimo in alto
   a destra della testata in copertina (prima nel riquadro DATI) e nella scheda (prima a 150px dal bordo); «☁ Collega Drive» accanto al Salva, a sinistra, senza
   pastiglie doppie, e fissa come prima nel Riepilogo anagrafiche; stessi pulsanti e stessa larghezza della rev 40; la casella del servizio propone i nomi del
