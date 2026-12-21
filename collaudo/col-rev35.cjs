@@ -59,11 +59,11 @@ const gruppoDati = "div[style*='flex-direction:column']";
   const { browser, page } = await apri(URL35, 'r35-a');
   T('Y01 targhetta e REV_FILE ' + REVF, /^rev\d+$/.test(REVF) && (await page.evaluate(() => document.querySelector('.revtag').textContent)).indexOf(REVF.replace('rev', 'rev ')) >= 0);   /* attesa letta dal file dalla rev 36 */
   // copertina
-  let m = await misura(page, '.cover-body');
+  let m = await misura(page, '.cov-dx')   /* rev 41: il Salva della copertina sta nella testata (.cov-dx), non piu' nel gruppo DATI */;
   T('Y02 copertina, nessuna modifica: «✔ Salvato» disabilitato, grigiolino (#e5e7eb / #9ca3af / bordo #cbd5e1), senza ombra', m && m.dis && m.bg === 'rgb(229, 231, 235)' && m.col === 'rgb(156, 163, 175)' && /rgb\(203, 213, 225\) 2px/.test(m.bord) && m.sh === 'none' && m.cur === 'default', JSON.stringify(m));
   T('Y03 copertina: il Salva è l\'ultimo del gruppo DATI, a destra', m && m.ultimo && m.destra, JSON.stringify(m));
   await page.evaluate(() => { markD(); render(); });
-  m = await misura(page, '.cover-body');
+  m = await misura(page, '.cov-dx')   /* rev 41: il Salva della copertina sta nella testata (.cov-dx), non piu' nel gruppo DATI */;
   T('Y04 copertina, modifiche: «✔ Salva» rosso vivo #e10600, scritta gialla #ffe600, bordo 2px #7f0000, 900, 15px, alto ≥40, ombra', m && !m.dis && m.testo === '✔ Salva' && m.bg === 'rgb(225, 6, 0)' && m.col === 'rgb(255, 230, 0)' && m.bord === 'rgb(127, 0, 0) 2px' && m.fw === '900' && m.fs === '15px' && m.h >= 40 && m.sh !== 'none' && m.ultimo && m.destra, JSON.stringify(m));
   // scheda
   await page.evaluate(() => { A.dirty = false; openS(0); }); await page.waitForTimeout(200);
@@ -129,7 +129,7 @@ const gruppoDati = "div[style*='flex-direction:column']";
     await W.browser.close(); }
   /* ----- telefono 390px ----- */
   { const M = await apri(URL35, 'r35-m', { width: 390, height: 844 });
-    let sw = await M.page.evaluate(() => document.documentElement.scrollWidth); let mc = await misura(M.page, '.cover-body');
+    let sw = await M.page.evaluate(() => document.documentElement.scrollWidth); let mc = await misura(M.page, '.cov-dx');
     T('Y21 390px copertina: niente scorrimento laterale, Salva ultimo del gruppo e dentro lo schermo', sw <= 390 && mc && mc.ultimo && mc.r <= 390, sw + ' ' + JSON.stringify(mc));
     await M.page.evaluate(() => { openS(0); markD(); render(); }); await M.page.waitForTimeout(200);
     sw = await M.page.evaluate(() => document.documentElement.scrollWidth); mc = await misura(M.page, '.acts');

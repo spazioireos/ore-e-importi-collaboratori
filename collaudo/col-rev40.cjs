@@ -21,7 +21,7 @@ const VISTE = [['copertina', async pg => { await pg.evaluate(() => { A.modal = n
   { const { ctx, page } = await apri(browser, URL39, 'r40-v39'); for (const [n, f] of VISTE) { await f(page); await page.waitForTimeout(300); V[n] = { b: await leggi(page), w: await largh(page) }; } await ctx.close(); }
   const { ctx, page } = await apri(browser, L.URL, 'r40-v40');
   const tg = await page.evaluate(() => (document.body.textContent.match(/rev \d+ · \d\d[a-z]{3}\d\d/) || [''])[0]);
-  rec('I01', 'Targhetta della rev ' + REVF, 'rev ' + REVF + ' · 19dic26', tg, tg === 'rev ' + REVF + ' · 19dic26');
+  rec('I01', 'Targhetta della rev ' + REVF, 'rev ' + REVF + ' · ggmmmaa', tg, new RegExp('^rev ' + REVF + ' · \\d\\d[a-z]{3}\\d\\d$').test(tg));   /* rev 41: la data si legge com'è, non scritta a mano */
   const cambiati = [];
   for (const [n, f] of VISTE) {
     await f(page); await page.waitForTimeout(300); const b = await leggi(page), w = await largh(page), v = V[n];

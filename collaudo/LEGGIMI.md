@@ -143,6 +143,17 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   `col-rev35b` 15 · `col-rev36` 10 · `col-rev37` 13, zero falliti. Attesa aggiornata, non aggirata: `col-a01-base` C01/C02 (il titolo DATI sta in una riga
   con il ✔ Salva: si contano i pulsanti di tutto il gruppo, sempre 18).
 
+## Rev 41 (21/12/2026, sul ramo di lavoro)
+- `col-rev41.cjs` (banco comune 8340, confronto con la rev 40 in `/col40/`, costruita con `localizza.py` su `git show 473b073:index.html`): «✔ Salva» ultimo in alto
+  a destra della testata in copertina (prima nel riquadro DATI) e nella scheda (prima a 150px dal bordo); «☁ Collega Drive» accanto al Salva, a sinistra, senza
+  pastiglie doppie, e fissa come prima nel Riepilogo anagrafiche; stessi pulsanti e stessa larghezza della rev 40; la casella del servizio propone i nomi del
+  Listino e di tutte le schede senza doppioni; il nome scelto non cambia la tariffa e si salva solo col ✔ Salva; 390px; 0 errori. **18/0**.
+  Batteria sulla rev 41 a zero falliti: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 ·
+  `col-rev21` 53 + 1 informativo · `rev22` 25 · `rev25` 25 · `rev26` 15 · `rev27` 19 · `rev28` 10 · `rev29` 18 · `rev30` 22 · `rev32` 17 · `rev33` 23 · `rev34` 20 · `rev35` 25 ·
+  `rev35b` 15 · `rev36` 10 · `rev37` 13 · `rev38` 52 · `rev39` 24 · `rev40` 25 · `rev41` 18. Attese aggiornate, non aggirate (il Salva della copertina sta nella testata,
+  la pastiglia del Drive accanto): `col-a01-base` C02, `col-rev30` Z06, `col-rev35` Y02-Y04 e Y21, `col-rev35b` B09, `col-rev37` Y06, `col-rev38` Z02, Z03, Z23, Z40;
+  `col-rev40` I01 (data della targhetta letta com'è).
+
 ## Rev 39 (18/12/2026, su `main` dal 18/12/2026: «Nu\*» sull'anteprima)
 - `col-rev40.cjs` (banco comune 8340, confronto con la rev 39 in `/col39/`, costruita con `localizza.py` su `origin/main` della rev 39): icone colorate sui
   pulsanti tortora fuori dalle tabelle (copertina, scheda, report, nuovo operatore): stessi pulsanti salvo le icone, stessi colori e `data-col`, cambiano solo i tortora,

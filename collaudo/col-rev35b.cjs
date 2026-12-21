@@ -84,8 +84,8 @@ const okSalva = s => s.dis ? (s.bg === 'rgb(229, 231, 235)' && s.col === 'rgb(15
   await page.evaluate(() => { A.modal = null; A.bulk = null; render(); });
   const sv = await L.datiLS(page);
   T('B08 prima del ✔ Salva l\'atto nuovo non è nell\'archivio', !((sv.find(o => o.name === 'BETA PROVA').anag || {}).atti || []).length);
-  const m = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.cover-body button')).filter(x => /✔ Salva/.test(x.textContent))[0]; const cs = getComputedStyle(b); return { bg: cs.backgroundColor, col: cs.color }; });
-  await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('.cover-body .btn-salva')]); await page.waitForTimeout(400);
+  const m = await page.evaluate(() => { const b = Array.from(document.querySelectorAll('.cover-header button')).filter(x => /✔ Salva/.test(x.textContent))[0]; const cs = getComputedStyle(b); return { bg: cs.backgroundColor, col: cs.color }; });
+  await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('.cover-header .btn-salva')   /* rev 41: il Salva della copertina sta nella testata */]); await page.waitForTimeout(400);
   const at = (await L.datiLS(page)).find(o => o.name === 'BETA PROVA').anag.atti[0] || {};
   T('B09 ✔ Salva (rosso) salva l\'atto in blocco con qualifica ALTRO… e ambito dall\'elenco', m.bg === 'rgb(225, 6, 0)' && at.qualifica === 'ISTRUTTORE DI SCACCHI' && at.tipoAmbito === 'UFFICIO/I', JSON.stringify([m.bg, at.qualifica, at.tipoAmbito]));
   /* 3 · etichette allineate */

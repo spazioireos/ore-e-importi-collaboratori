@@ -74,7 +74,8 @@ const seed = [
   });
   const totBtn = gruppi.reduce((a, g) => a + g.n, 0);
   rec('C01', 'Copertina: gruppi di pulsanti', '5 gruppi (DATI, FOGLI ORE, ANAGRAFICHE, CONTRATTI, REPORT)', gruppi.map(g => g.t + ':' + g.n).join(' '), gruppi.length === 5);
-  rec('C02', 'Copertina: pulsanti nei gruppi (2 anni di dati)', '18', totBtn, totBtn === 18);
+  const salvaTesta = await page.evaluate(() => document.querySelectorAll('.cover-header .cov-dx button').length);   /* rev 41: il Salva sta nella testata, non piu' nel gruppo DATI */
+  rec('C02', 'Copertina: pulsanti nei gruppi (2 anni di dati) + il Salva nella testata', '17 + 1', totBtn + ' + ' + salvaTesta, totBtn === 17 && salvaTesta === 1);
   const rev = await page.textContent('.cover-header .revtag');
   // rev 21: l'attesa si legge dal file dell'app (prima era scritta a mano «rev 20» e invecchiava)
   const revFile = (require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8').match(/rev (\d+) \\u00b7 (\d+[a-z]+\d+)/) || []).slice(1).join(' · ');

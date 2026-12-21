@@ -69,24 +69,21 @@ const finestra = async (pg, k) => { await pg.evaluate(f => eval('(' + f + ')()')
   const targa = await page.evaluate(() => (document.querySelector('.revtag') || {}).textContent || '');
   rec('Z01', 'targhetta', `rev ${REVF}`, targa, targa.indexOf('rev ' + REVF) >= 0);
 
-  // copertina: Salva nella riga del titolo del riquadro DATI, a destra
+  // copertina: dalla rev 41 (Christian: «il pulsante SALVA va ovunque in alto a destra») il Salva sta nella testata, ultimo a destra della pagina
   const cov = async () => page.evaluate(() => {
-    const b = Array.from(document.querySelectorAll('.cover-body button')).filter(x => /✔ Salva/.test(x.textContent))[0]; if (!b) return null;
-    const g = b.closest("div[style*='flex-direction:column']"); const tit = Array.from(g.querySelectorAll('div')).filter(d => d.children.length === 0 && d.textContent.trim() === 'DATI')[0];
-    const pul = Array.from(g.querySelectorAll('button')).filter(x => x !== b);
-    const r = b.getBoundingClientRect(), gr = g.getBoundingClientRect(), tr = tit.getBoundingClientRect(), c = getComputedStyle(b);
-    const x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return { t: b.textContent.trim(), bg: c.backgroundColor, col: c.color, dis: b.disabled, stessaRigaTitolo: Math.abs((r.top + r.bottom) / 2 - (tr.top + tr.bottom) / 2) < 4,
-      sopraAgliAltri: pul.every(p => p.getBoundingClientRect().top >= r.bottom - 1), aDestra: Math.round(gr.right - r.right), piuADestra: pul.every(p => p.getBoundingClientRect().right <= r.right + 0.5),
-      libero: !!x && (x === b || b.contains(x)), r: Math.round(r.right) };
+    const b = Array.from(document.querySelectorAll('.cover-header button')).filter(x => /✔ Salva/.test(x.textContent))[0]; if (!b) return null;
+    const r = b.getBoundingClientRect(), c = getComputedStyle(b); const x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const altri = Array.from(document.querySelectorAll('.cover-header button, .cover-header .drive-status')).filter(y => y !== b);
+    return { t: b.textContent.trim(), bg: c.backgroundColor, col: c.color, dis: b.disabled, aDestra: Math.round(innerWidth - r.right), alto: Math.round(r.top),
+      piuADestra: altri.every(p => p.getBoundingClientRect().right <= r.left + 0.5), libero: !!x && (x === b || b.contains(x)), r: Math.round(r.right) };
   });
   let c = await cov();
-  rec('Z02', 'copertina, nessuna modifica: «✔ Salvato» grigiolino nella riga del titolo DATI', `${GRIGIO} · ${GRIGIOT} · disabilitato · riga titolo`, c && `${c.bg} · ${c.col} · ${c.dis} · ${c.stessaRigaTitolo}`,
-    !!c && c.bg === GRIGIO && c.col === GRIGIOT && c.dis && c.stessaRigaTitolo);
+  rec('Z02', 'copertina, nessuna modifica: «✔ Salvato» grigiolino in alto a destra della pagina (testata, rev 41)', `${GRIGIO} · ${GRIGIOT} · disabilitato · ≤ 20px dal bordo e dall'alto`, c && `${c.bg} · ${c.col} · ${c.dis} · ${c.aDestra} · ${c.alto}`,
+    !!c && c.bg === GRIGIO && c.col === GRIGIOT && c.dis && c.aDestra <= 20 && c.alto <= 20);
   await page.evaluate(() => { markD(); render(); }); await page.waitForTimeout(150); c = await cov();
-  rec('Z03', 'copertina, modifiche: «✔ Salva» rosso con scritta gialla, in alto a destra del riquadro DATI (sopra e più a destra degli altri pulsanti), non coperto',
-    'rosso · riga del titolo · ≤ 12px dal bordo destro', c && JSON.stringify(c),
-    !!c && c.bg === ROSSO && c.col === GIALLO && !c.dis && c.stessaRigaTitolo && c.sopraAgliAltri && c.piuADestra && c.aDestra <= 12 && c.libero);
+  rec('Z03', 'copertina, modifiche: «✔ Salva» rosso con scritta gialla, ultimo in alto a destra della pagina, non coperto',
+    'rosso · ultimo a destra · ≤ 20px dal bordo', c && JSON.stringify(c),
+    !!c && c.bg === ROSSO && c.col === GIALLO && !c.dis && c.piuADestra && c.aDestra <= 20 && c.alto <= 20 && c.libero);
   if (PNG) await page.screenshot({ path: path.join(PNG, 'col38-copertina.png'), clip: { x: 0, y: 0, width: 1280, height: 420 } });
   // scheda: ultimo a destra della testata ferma in alto
   await page.evaluate(() => { openS(0); markD(); render(); }); await page.waitForTimeout(200);
@@ -161,9 +158,9 @@ const finestra = async (pg, k) => { await pg.evaluate(f => eval('(' + f + ')()')
   const ls0 = await L.datiLS(page);
   rec('Z22', 'prima del ✔ Salva l\'archivio non contiene le novità', 'nessuna novità', (ls0 || []).length, (ls0 || []).length === 2);
   await page.evaluate(() => { A.v = 'cover'; A.modal = null; render(); });
-  await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('.cover-body .btn-salva')]); await page.waitForTimeout(400);
+  await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('.cover-header .btn-salva')]); await page.waitForTimeout(400);
   const ls1 = await L.datiLS(page);
-  rec('Z23', '✔ Salva (in alto nel riquadro DATI) salva tutto', 'VERDI PROVA, 2027, riga, nome, atto', JSON.stringify([ls1.length, !!ls1.find(o => o.name === 'VERDI PROVA')]),
+  rec('Z23', '✔ Salva (in alto a destra della testata) salva tutto', 'VERDI PROVA, 2027, riga, nome, atto', JSON.stringify([ls1.length, !!ls1.find(o => o.name === 'VERDI PROVA')]),
     (() => { const r = ls1.find(o => o.name === 'ROSSI PROVA'), b = ls1.find(o => o.name === 'BIANCHI ANNA');
       return ls1.length === 3 && !!ls1.find(o => o.name === 'VERDI PROVA') && !!r && !!r.years['2027'] && (r.anag.atti || []).length === 1 && !!b && b.years['2026'].services.some(x => x.name === 'SERVIZIO NUOVO'); })());
   const err1 = page._errori.slice();
@@ -184,7 +181,7 @@ const finestra = async (pg, k) => { await pg.evaluate(f => eval('(' + f + ')()')
   /* 390px */
   { const M = await apri(browser, L.URL, 'r38m', { width: 390, height: 844 }, PNG ? 2 : 1);
     await M.page.evaluate(() => { markD(); render(); }); await M.page.waitForTimeout(150);
-    const cv = await M.page.evaluate(() => { const b = document.querySelector('.cover-body .btn-salva'); return { r: Math.round(b.getBoundingClientRect().right), sw: document.documentElement.scrollWidth }; });
+    const cv = await M.page.evaluate(() => { const b = document.querySelector('.cover-header .btn-salva'); return { r: Math.round(b.getBoundingClientRect().right), sw: document.documentElement.scrollWidth }; });
     rec('Z40', '390px copertina: niente scorrimento laterale, ✔ Salva dentro lo schermo', '≤ 390', JSON.stringify(cv), cv.sw <= 390 && cv.r <= 390);
     if (PNG) await M.page.screenshot({ path: path.join(PNG, 'col38-390-copertina.png'), clip: { x: 0, y: 0, width: 390, height: 600 } });
     for (const k of Object.keys(FIN)) {

@@ -382,6 +382,14 @@ table td{padding:1px 4px}
 /* rev 37 (16/12/2026, Christian «Stessa grafica dei riquadri» → Nu*): titoli delle sezioni dell'anagrafica a fascia ambra, come Titolari, Anagrafiche e Dipendenti */
 .sez-banda.sez-banda[style]{display:block;background:#fef3c7!important;color:#78350f!important;font-weight:800!important;font-size:15px!important;padding:5px 10px!important;border-radius:9px 9px 0 0;border:1px solid #e2c98a;margin:8px 0 6px!important;letter-spacing:0;line-height:1.25}
 span.sez-banda.sez-banda[style]{display:inline-block;margin:0!important}
+/* rev 41 (21/12/2026, Christian: «il pulsante SALVA va ovunque in alto a destra»): Salva ultimo in alto a destra della testata, pastiglia del Drive accanto */
+.cover-header{position:relative}
+.cov-dx{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px}
+#driveSlot{display:inline-flex;align-items:center}
+#driveSlot .drive-status{position:static;box-shadow:none}
+.sheet-header.sh-dx{padding-right:14px}
+.sheet-header.sh-dx .acts{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:900px){.cov-dx{position:static;transform:none;justify-content:flex-end;flex-wrap:wrap;margin:0 0 6px}}
 </style>
 </head>
 <body>
@@ -804,7 +812,7 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev40";
+var REV_FILE="rev41";
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1322,6 +1330,7 @@ function render(){
   if(pickerFor)el.innerHTML+=rPicker();
   if(A.v!=="cover"&&A.v!=="anagList")zoomApplica(zoomLeggi());
   if(A.modal==="bulk"&&A.bulk)bulkScrollRipristina();
+  try{updateDriveUI();}catch(e){}   /* rev 41: pastiglia del Drive nella testata dove c'e' il posto, altrimenti fissa come prima */
 }
 function searchInput(inp){
   var pos=inp.selectionStart;
@@ -1453,7 +1462,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 40 \u00b7 19dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 41 \u00b7 21dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -1474,7 +1483,7 @@ function rCov(){
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 9px">';
 
   // DATI
-  h+=grp('DATI','#1b5e20',salvaBtn());   /* rev 38: il Salva in alto a destra del riquadro DATI */
+  h+=grp('DATI','#1b5e20');   /* rev 41: il Salva va in alto a destra della pagina (testata), non piu' nel riquadro DATI */
   h+='<button class="btn btn-new btn-sm" onclick="A.modal=\'newop\';render()">+ Aggiungi operatore</button>';
   h+='<button class="btn btn-sm" style="background:#2f6fae;color:#fff" onclick="expJSON()" title="Scarica un backup completo: dati e modello del contratto">\u2b07 Backup</button>';
   h+='<button class="btn btn-sm" style="background:#fff;border:1px solid #2f6fae;color:#1f4e82" onclick="impJSON()" title="Ripristina i dati da un file di backup">\u2b06 Importa</button>';
@@ -1549,6 +1558,16 @@ function rCov(){
 /* rev 35 (16/12/2026, Christian: «d'ora in poi in tutte le app il pulsante salva sia in rosso vivo e scritta gialla in alto a dx,
    ben visibile e si schiarisca o diventi grigiolino se non utilizzabile»): stesso aspetto in tutte le app (classi .btn-salva/.btn-salvato).
    Testi invariati. */
+/* rev 41 (21/12/2026, Christian: «quando inserisco un servizio, proponimi servizi gia' registrati»): nomi dal Listino e da tutte le schede, senza doppioni */
+function svcNomiSugg(){
+  var v={},out=[],i,k,y,ss,nm,l=listLeggi();
+  function metti(x){nm=String(x||"").replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");if(!nm)return;k=nm.toUpperCase();if(v[k])return;v[k]=1;out.push(nm)}
+  for(i=0;i<l.length;i++)metti(l[i].nome);
+  for(i=0;i<A.d.length;i++){var ys=(A.d[i]&&A.d[i].years)||{};for(y in ys){if(!ys.hasOwnProperty(y))continue;ss=(ys[y]&&ys[y].services)||[];for(var j=0;j<ss.length;j++)metti(ss[j]&&ss[j].name)}}
+  out.sort(function(a,b){var x=a.toUpperCase(),z=b.toUpperCase();return x<z?-1:x>z?1:0});
+  return out;
+}
+function svcNomiDatalist(){var n=svcNomiSugg(),h='<datalist id="col-svc-nomi">';for(var i=0;i<n.length;i++)h+='<option value="'+escHTML(n[i])+'"></option>';return h+'</datalist>'}
 function salvaBtn(){
   if(A.dirty)return '<button class="btn btn-save btn-sm btn-salva" onclick="sv()">\u2714 Salva</button>';
   return '<button class="btn btn-sm btn-salvato" disabled title="Nessuna modifica da salvare">\u2714 Salvato</button>';
@@ -1556,7 +1575,7 @@ function salvaBtn(){
 function rSh(){
   var op=A.d[A.sel];
   if(!op){A.v="cover";return rCov()}var yrs=gY(op);
-  var h='<div class="sheet-header"><div><h2 style="font-size:26px;font-weight:900;letter-spacing:0.3px">'+escHTML(op.name)+'</h2><span style="font-size:10px;opacity:0.8"> '+escHTML(op.sheet)+'</span>';
+  var h='<div class="sheet-header sh-dx"><div><h2 style="font-size:26px;font-weight:900;letter-spacing:0.3px">'+escHTML(op.name)+'</h2><span style="font-size:10px;opacity:0.8"> '+escHTML(op.sheet)+'</span>';
   var propN=nomeAnag(A.sel);
   if(propN&&propN!==(op.name||"").toUpperCase())h+='<button class="btn btn-sm" style="background:#ef6c00;color:#fff;margin-left:8px" onclick="nomeAllinea('+A.sel+')" title="In anagrafica il nominativo \u00e8 '+escHTML(propN)+'">\u270e Allinea a: '+escHTML(propN)+'</button>';
   if(A.dirty)h+='<span id="ubadge" class="unsaved">NON SALVATO</span>';
@@ -1564,8 +1583,9 @@ function rSh(){
   h+='<button class="btn btn-del btn-sm" style="margin-right:28px" onclick="delOp('+A.sel+')">Elimina</button> ';   /* rev 35: «Elimina» lontano dal Salva (Christian: «allontana Elimina dal salva») */
   h+='<button class="btn btn-add-yr" onclick="prepAY()">+ Anno '+nY(op)+'</button> ';
   var aY=Object.keys(op.years).sort();for(var y=0;y<aY.length;y++)h+='<button class="btn btn-xls btn-sm" onclick="exportYear(\''+aY[y]+'\')">\u2B07 '+aY[y]+'</button> ';
-  h+=salvaBtn();   /* rev 35: il Salva e' l'ultimo a destra */
+  h+='<span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn();   /* rev 41: il Salva e' l'ultimo in alto a destra; la pastiglia del Drive accanto, non piu' sopra */
   h+='</div></div>';
+  h+=svcNomiDatalist();   /* rev 41: servizi gia' registrati, proposti mentre si scrive il nome del servizio */
   h+='<div class="nav-bar"><div class="nav-left">';
   h+='<button class="btn-nav" onclick="goBack()">\u2190 Torna alla lista</button>';
   h+='<button class="btn-nav" onclick="fitW()" title="Rimpicciolisce quanto basta perche\u0027 l\u0027anno entri tutto nello schermo">\u2922 Adatta larghezza</button>';
@@ -1646,7 +1666,7 @@ function rYB(idx,yr,ci){
     h+=' <button onclick="delSvc('+idx+',\''+yr+'\','+s+')" style="background:#c62828;color:#fff;border:none;border-radius:3px;width:16px;height:16px;font-size:11px;line-height:1;cursor:pointer;padding:0;vertical-align:middle" title="Elimina servizio">\u00d7</button></td>';
     var svcCol=valColor(svc.name);
     h+='<td class="edit-cell" style="min-width:200px;position:relative;background:'+(svcCol||'#fff9c4')+'">';
-    h+='<input class="svc-input" style="font-size:11px!important;background:transparent;'+(svcCol?'color:'+darken(svcCol)+';font-weight:700':'')+'" value="'+escHTML(svc.name||'')+'" placeholder="Servizio..." onchange="'+P+'.services['+s+'].name=this.value||null;markD();render()">';
+    h+='<input class="svc-input" style="font-size:11px!important;background:transparent;'+(svcCol?'color:'+darken(svcCol)+';font-weight:700':'')+'" value="'+escHTML(svc.name||'')+'" placeholder="Servizio..." list="col-svc-nomi" autocomplete="off" title="Scrivi o scegli un servizio gi\u00e0 registrato" onchange="'+P+'.services['+s+'].name=this.value||null;markD();render()">';
     if(svc.name){h+='<span onclick="openPicker(\''+escHTML(String(svc.name).replace(/'/g,"")).replace(/"/g,'')+'\',event)" style="position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:3px;border:1px solid #888;background:'+(svcCol||'#fff')+';cursor:pointer" title="Cambia colore"></span>'}
     h+='</td>';
     var lk=(svc.locked!==false);
@@ -3969,6 +3989,8 @@ function driveStatusHTML(){
 }
 
 function updateDriveUI(){
+  var sl=document.getElementById("driveSlot");   /* rev 41: nella testata, accanto al Salva */
+  if(sl){sl.innerHTML=driveStatusHTML();var fx=document.getElementById("driveUI");if(fx)fx.innerHTML="";return}
   var el=document.getElementById("driveUI");
   if(!el){
     el=document.createElement("div");el.id="driveUI";
@@ -4247,7 +4269,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 40 \u00b7 19dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 41 \u00b7 21dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}

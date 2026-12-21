@@ -76,7 +76,7 @@ const toastTxt = pg => pg.evaluate(() => Array.from(document.querySelectorAll('.
   await salva(pg);
   b = backups(D1);
   T('Z05 ✔ Salva aggiorna lo STESSO file nella cartella (nessun file nuovo, nessuna cartella nuova)', b.length === 1 && (b[0].agg || 0) >= 1 && cartelle(D1).length === 1, 'agg=' + b[0].agg);
-  T('Z06 stato «Drive OK» col suggerimento della cartella', /Drive OK/.test(await pg.locator('#driveUI').innerText()) && /Gestionale Spazio Ireos/.test(await pg.locator('#driveUI .drive-status').getAttribute('title')));
+  T('Z06 stato «Drive OK» col suggerimento della cartella', /Drive OK/.test(await pg.locator('#driveSlot .drive-status, #driveUI .drive-status').first().innerText()) && /Gestionale Spazio Ireos/.test(await pg.locator('#driveSlot .drive-status, #driveUI .drive-status').first().getAttribute('title'))   /* rev 41: la pastiglia sta nella testata (#driveSlot) */);
   await A.ctx.close();
   /* 2: secondo accesso, stesso Drive */
   const B = await apri(br, 'col', 'c30-b', D1); await collega(B.pg);
