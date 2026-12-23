@@ -155,6 +155,7 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   `col-rev40` I01 (data della targhetta letta com'è).
 
 ## Rev 39 (18/12/2026, su `main` dal 18/12/2026: «Nu\*» sull'anteprima)
+- `col-rev42.cjs` (banco comune 8340, confronto con la rev 41 in `/col41/`, costruita con `localizza.py` su `git show d75354b:index.html`): libreria comune v1, registro degli errori; stessa pagina e stessi pulsanti, errore di pagina, memoria piena, letture cadute, niente dati delle persone, senza libreria si apre e salva, 390px. **17/0** il 23/12/2026.
 - `col-rev40.cjs` (banco comune 8340, confronto con la rev 39 in `/col39/`, costruita con `localizza.py` su `origin/main` della rev 39): icone colorate sui
   pulsanti tortora fuori dalle tabelle (copertina, scheda, report, nuovo operatore): stessi pulsanti salvo le icone, stessi colori e `data-col`, cambiano solo i tortora,
   larghezza identica, nessuna icona doppia dopo `render()`, «⬇️ Backup» scarica ancora, 390px, 0 errori. **25/0**.

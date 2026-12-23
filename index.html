@@ -15,6 +15,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- rev 42 (23/12/2026, Fase 1): libreria comune v1, registro degli errori nel browser. Senza libreria l'app funziona come prima. -->
+<script src="https://spazioireos.github.io/rendicontazione-usoint/comune/v1/gestionale.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
@@ -513,7 +515,7 @@ function sv(){
   }catch(e2){console.log("Download backup:",e2.message)}
   if(driveToken){driveSave();toast("Salvato + backup scaricato + Drive!","#2e7d32")}
   else{toast("Salvato + backup scaricato!","#2e7d32")}
-}catch(e){toast("Errore salvataggio: "+e.message,"#c62828")}}
+}catch(e){gsiErr("salvataggio",e);toast("Errore salvataggio: "+e.message,"#c62828")}}
 
 // BACKUP: export all data to JSON file
 // Involucro del backup: contiene dati e modello. Legge anche i backup vecchi (solo elenco).
@@ -812,7 +814,10 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev41";
+var REV_FILE="rev42";
+/* rev 42 (23/12/2026, Fase 1): registro degli errori della libreria comune (spazioireos_errori, nel browser, senza dati delle persone). */
+if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 42");}
+function gsiErr(tipo,e){try{if(window.GSI&&GSI.errori)GSI.errori.registra(tipo,String((e&&e.code?e.code+": ":"")+((e&&e.message)||e||"")),"");}catch(x){}}
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1462,7 +1467,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 41 \u00b7 21dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 42 \u00b7 23dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -4081,10 +4086,10 @@ function driveSave(){
         body:jsonData
       }).then(function(r){
         if(r.ok){driveStatus="ok";updateDriveUI();}
-        else{r.text().then(function(t){console.log("Drive save error:",t);driveStatus="err";updateDriveUI();
+        else{gsiErr("salvataggio","Drive: risposta "+r.status);r.text().then(function(t){console.log("Drive save error:",t);driveStatus="err";updateDriveUI();
           if(t.indexOf("401")>=0||t.indexOf("invalid_token")>=0){driveToken=null;driveStatus="off";updateDriveUI();toast("Sessione Drive scaduta, ricollegati","#e65100");}
         })}
-      }).catch(function(e){console.log("Drive save error:",e);driveStatus="err";updateDriveUI()});
+      }).catch(function(e){console.log("Drive save error:",e);gsiErr("salvataggio","Drive: "+((e&&e.message)||e));driveStatus="err";updateDriveUI()});
     }else{
       // Create new file (rev 30: dentro la cartella del gestionale)
       driveFindFolder(function(fid){
@@ -4101,7 +4106,7 @@ function driveSave(){
       }).then(function(r){return r.json()}).then(function(d){
         if(d.id){driveFileId=d.id;driveStatus="ok";updateDriveUI();}
         else{driveStatus="err";updateDriveUI()}
-      }).catch(function(e){console.log("Drive create error:",e);driveStatus="err";updateDriveUI()});
+      }).catch(function(e){console.log("Drive create error:",e);gsiErr("salvataggio","Drive: "+((e&&e.message)||e));driveStatus="err";updateDriveUI()});
       });
     }
   };
@@ -4269,7 +4274,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 41 \u00b7 21dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 42 \u00b7 23dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4403,7 +4408,7 @@ function foCostruisciAnno(y){
 /* rev 25 (23/11/2026, analisi delle interconnessioni): (1) se la lettura da Fogli ore FALLIVA (linea caduta, permessi), il catch ridisegnava la pagina, il ridisegno rifaceva la lettura e cosi' via: misurate ~200 letture e ~200 ridisegni al secondo, scheda inservibile (una cella non si riusciva nemmeno a cliccare). Ora dopo un errore non si riprova prima di 60 secondi e non si ridisegna. (2) i suggerimenti letti restavano quelli del primo accesso fino al ricaricamento: dopo 5 minuti si rileggono, si continua a mostrare quelli di prima intanto, e si ridisegna SOLO se sono cambiati e SOLO quando non si sta scrivendo in una casella. Nessuna dicitura, nessun dato toccati. */
 var FOfallito={},FOletto={},FO_RIPROVA=60000,FO_SCADE=300000;
 function foRidisegna(){var a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){if(!foRidisegna._t){foRidisegna._t=setTimeout(function(){foRidisegna._t=null;foRidisegna();},1500);}return;}try{render();}catch(e){}}
-function foSuggerimentiAnno(yr){var y=parseInt(yr,10);if(isNaN(y))return null;if(foStato!=="collegato"||!FOdb)return null;var ora=Date.now();var c=FOcacheAnno[y]||null;if(c&&!(FOletto[y]&&ora-FOletto[y]>FO_SCADE))return c;if(FOpending[y])return c;if(!c&&FOfallito[y]&&ora-FOfallito[y]<FO_RIPROVA)return null;FOpending[y]=true;foCostruisciAnno(y).then(function(res){var cambiato=true;try{cambiato=!c||JSON.stringify(res)!==JSON.stringify(c);}catch(e){}FOcacheAnno[y]=res;FOletto[y]=Date.now();FOpending[y]=false;delete FOfallito[y];if(cambiato)foRidisegna();}).catch(function(e){FOpending[y]=false;FOfallito[y]=Date.now();if(c)FOletto[y]=Date.now();foErr=String(e&&e.message||e);});return c;}
+function foSuggerimentiAnno(yr){var y=parseInt(yr,10);if(isNaN(y))return null;if(foStato!=="collegato"||!FOdb)return null;var ora=Date.now();var c=FOcacheAnno[y]||null;if(c&&!(FOletto[y]&&ora-FOletto[y]>FO_SCADE))return c;if(FOpending[y])return c;if(!c&&FOfallito[y]&&ora-FOfallito[y]<FO_RIPROVA)return null;FOpending[y]=true;foCostruisciAnno(y).then(function(res){var cambiato=true;try{cambiato=!c||JSON.stringify(res)!==JSON.stringify(c);}catch(e){}FOcacheAnno[y]=res;FOletto[y]=Date.now();FOpending[y]=false;delete FOfallito[y];if(cambiato)foRidisegna();}).catch(function(e){gsiErr("database",e);FOpending[y]=false;FOfallito[y]=Date.now();if(c)FOletto[y]=Date.now();foErr=String(e&&e.message||e);});return c;}
 /* per un collaboratore: {ore:[12]} oppure {amb:true} oppure null */
 function foSuggDi(op,yr){var mp=foSuggerimentiAnno(yr);if(!mp)return null;var ch=foChiave(op&&op.name);if(!ch)return null;if(mp.__amb&&mp.__amb[ch])return{amb:true};var arr=mp[ch];if(!arr){if(mp.__noti&&!mp.__noti[ch])return{nessuno:true};return null;}return{ore:arr};}   /* rev 32: «nessuno» = nessun nome uguale in Fogli ore */
 function foFmtOre(v){var n=Math.round(Number(v)*100)/100;if(!isFinite(n))return"";if(n===Math.floor(n))return String(n);var s=n.toFixed(2);s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",");}
@@ -4441,7 +4446,7 @@ function anaCenLeggi(forza){
     anaCen={perCol:per,quando:Date.now(),err:"",fresca:true};
     try{localStorage.setItem(ANA_CEN_KEY,JSON.stringify({perCol:per,quando:anaCen.quando}));}catch(e){}
     anaCenInCorso=false;anaCenApplica();try{render();}catch(e){}
-  }).catch(function(e){anaCenInCorso=false;anaCen.err=(e&&e.code)||"errore";anaCen.errQuando=Date.now();anaCen.fresca=false;try{render();}catch(e2){}});
+  }).catch(function(e){gsiErr("database",e);anaCenInCorso=false;anaCen.err=(e&&e.code)||"errore";anaCen.errQuando=Date.now();anaCen.fresca=false;try{render();}catch(e2){}});
 }
 function anaCenQuando(ms){if(!ms)return"";var d=new Date(ms);var p=function(n){return n<10?"0"+n:""+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" alle "+p(d.getHours())+"."+p(d.getMinutes());}
 /* rev 31 (05/12/2026, Christian: «preparA le due modifiche del punto 3 per Collaboratori»): le persone segnate «Collaboratore» in

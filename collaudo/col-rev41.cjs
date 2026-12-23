@@ -23,7 +23,7 @@ const largh = pg => pg.evaluate(() => document.documentElement.scrollWidth);
     await ctx.close(); }
   const { ctx, page } = await apri(browser, L.URL, 'r41-v41');
   const tg = await page.evaluate(() => (document.body.textContent.match(/rev \d+ · \d\d[a-z]{3}\d\d/) || [''])[0]);
-  rec('S01', 'Targhetta della rev ' + REVF, 'rev ' + REVF + ' · 21dic26', tg, tg === 'rev ' + REVF + ' · 21dic26');
+  rec('S01', 'Targhetta della rev ' + REVF, 'rev ' + REVF + ' · ggmmmaa', tg, new RegExp('^rev ' + REVF + ' · \\d\\d[a-z]{3}\\d\\d$').test(tg));   // dalla rev 42 la data va avanti
   // copertina
   await page.evaluate(() => { A.v = 'cover'; render(); }); await page.waitForTimeout(250);
   let s = await posSalva(page);
