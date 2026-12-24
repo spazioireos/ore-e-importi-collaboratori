@@ -814,9 +814,9 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev43";
+var REV_FILE="rev44";
 /* rev 42 (23/12/2026, Fase 1): registro degli errori della libreria comune (spazioireos_errori, nel browser, senza dati delle persone). */
-if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 43");}
+if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 44");}
 function gsiErr(tipo,e){try{if(window.GSI&&GSI.errori)GSI.errori.registra(tipo,String((e&&e.code?e.code+": ":"")+((e&&e.message)||e||"")),"");}catch(x){}}
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
@@ -1467,7 +1467,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 43 \u00b7 24dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 44 \u00b7 24dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -1639,12 +1639,12 @@ function rYB(idx,yr,ci){
   }
   // ORE EFFETTUATE
   var foSug=null;try{foSug=foSuggDi(op,yr);}catch(eFO){foSug=null;}
-  h+='<div class="sec-lbl" style="background:#eef5fc;color:#1f4e82;border-bottom:1px solid #b9d5f1">ORE EFFETTUATE'+((foStato==="collegato")?'<span style="font-weight:600;font-size:12.5px;color:#2f6fae;margin-left:10px">• «TS» sopra il mese = ore dal Foglio ore (suggerimento, non cambia niente)</span>':'')+((foSug&&foSug.nessuno)?'<span class="fo-nessuno" style="font-weight:700;font-size:12.5px;color:#b26a00;margin-left:10px" title="In Fogli ore non c\u2019\u00e8 nessun account (operatore attivo) e nessun operatore light con questo nome: se ci lavora, il nome \u00e8 scritto in modo diverso nelle due app.">\u26a0 Fogli ore: nessun operatore con il nome \u00ab'+escHTML(op.name||"")+'\u00bb, quindi il \u00abTS\u00bb non pu\u00f2 comparire</span>':'')+'</div>';
+  h+='<div class="sec-lbl" style="background:#eef5fc;color:#1f4e82;border-bottom:1px solid #b9d5f1">ORE EFFETTUATE'+((foStato==="collegato")?'<span style="font-weight:600;font-size:12.5px;color:#2f6fae;margin-left:10px">• «TS» sopra il mese = ore dal Foglio ore (suggerimento, non cambia niente)</span>':'')+((foSug&&foSug.acc)?'<span class="fo-acc" style="font-weight:600;font-size:12.5px;color:#15803d;margin-left:10px" title="Le ore si prendono dall\u2019account di Fogli ore collegato a questa persona in Anagrafiche, non dal nome: valgono anche se il nome \u00e8 scritto in modo diverso o se in Fogli ore c\u2019\u00e8 un\u2019altra persona con lo stesso nome.">\ud83d\udd17 dall\u2019account collegato in Anagrafiche</span>':'')+((foSug&&foSug.nessuno)?'<span class="fo-nessuno" style="font-weight:700;font-size:12.5px;color:#b26a00;margin-left:10px" title="In Fogli ore non c\u2019\u00e8 nessun account (operatore attivo) e nessun operatore light con questo nome: se ci lavora, il nome \u00e8 scritto in modo diverso nelle due app.">\u26a0 Fogli ore: nessun operatore con il nome \u00ab'+escHTML(op.name||"")+'\u00bb, quindi il \u00abTS\u00bb non pu\u00f2 comparire</span>':'')+'</div>';
   h+='<table class="tbl-dense"><thead><tr style="background:'+yc.bg+'"><th style="min-width:78px"></th><th style="min-width:200px">Servizio</th><th style="min-width:110px">Importo<br><span style="font-size:9px;font-weight:400">contrattuale</span></th><th>Res.'+(parseInt(yr)-1)+'</th>';
   for(var m=0;m<12;m++){h+='<th class="month-hdr">'+moYr(m,yr);
     if(foSug){
       if(foSug.amb)h+='<div class="fo-sugg" style="color:#b26a00" title="In Fogli ore ci sono due persone con questo stesso nome: non posso sapere quali ore siano di chi, quindi non suggerisco. Distingui i nomi nelle due anagrafiche.">TS ?</div>';
-      else if(foSug.ore&&foSug.ore[m]>0)h+='<div class="fo-sugg" title="Ore risultanti dal Foglio ore (TS) per questo mese (operatori normali + light). Suggerimento non vincolante: non cambia niente.">TS '+foFmtOre(foSug.ore[m])+'</div>';
+      else if(foSug.ore&&foSug.ore[m]>0)h+='<div class="fo-sugg" title="'+(foSug.acc?'Ore risultanti dal Foglio ore (TS) per questo mese, dall\u2019account collegato in Anagrafiche. Suggerimento non vincolante: non cambia niente.':'Ore risultanti dal Foglio ore (TS) per questo mese (operatori normali + light). Suggerimento non vincolante: non cambia niente.')+'">TS '+foFmtOre(foSug.ore[m])+'</div>';
     }
     h+='</th>';}
   h+='<th>Ore anno</th><th>Ore+Res</th><th>Imp.Mat.</th></tr></thead><tbody>';
@@ -4276,7 +4276,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 43 \u00b7 24dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 44 \u00b7 24dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4381,8 +4381,8 @@ function foCostruisciAnno(y){
       if(docs.length)return docs;
       return FOdb.collection("timesheets").get();   /* dati storici con "year" scritto in altro modo: filtro lato client */
     }).then(function(ts){
-      var perUM={};
-      ts.forEach(function(doc){try{var t=doc.data()||{};if(Number(String(t.year==null?"":t.year).trim())!==y)return;var mm=parseInt(String(t.month==null?"":t.month).trim(),10);if(isNaN(mm)||mm<1||mm>12)return;var u=String(t.workerUid==null?"":t.workerUid).trim();if(!u||!utenti[u])return;var kk=u+"|"+mm;if(!perUM[kk])perUM[kk]=[];perUM[kk].push(t.days);}catch(e){}});
+      var perUM={},perUid={};   /* rev 44: perUid = ore di OGNI account (anche disattivato), per chi e' collegato in Anagrafiche */
+      ts.forEach(function(doc){try{var t=doc.data()||{};if(Number(String(t.year==null?"":t.year).trim())!==y)return;var mm=parseInt(String(t.month==null?"":t.month).trim(),10);if(isNaN(mm)||mm<1||mm>12)return;var u=String(t.workerUid==null?"":t.workerUid).trim();if(u){var ku=u+"|"+mm;if(!perUid[ku])perUid[ku]=[];perUid[ku].push(t.days);}if(!u||!utenti[u])return;var kk=u+"|"+mm;if(!perUM[kk])perUM[kk]=[];perUM[kk].push(t.days);}catch(e){}});
       var out={},lig={},kk;   /* rev 28 (29/11/2026, Christian: «non devono sommarsi»): ore dell'ACCOUNT e ore delle righe LIGHT della stessa persona non si sommano piu'. Per ogni mese vale l'account se ha ore, altrimenti la riga light. Le righe-materia light della stessa persona continuano a sommarsi fra loro (rev 18). */
       for(kk in perUM){var sp=kk.split("|");var u=sp[0],mm=parseInt(sp[1],10);var nome=utenti[u];var ch=foChiave(nome);if(!ch)continue;segna(ch,nome);if(!out[ch])out[ch]=[0,0,0,0,0,0,0,0,0,0,0,0];out[ch][mm-1]+=foAggMese(perUM[kk]);}
       return FOdb.collection("lightsheets").get().then(function(ls){
@@ -4401,7 +4401,11 @@ function foCostruisciAnno(y){
            (account worker/editor e righe light, di qualunque anno), per dire quando una scheda non ha nessun nome uguale. */
         var noti={};for(uu in utenti){if(Object.prototype.hasOwnProperty.call(utenti,uu)){var chN=foChiave(utenti[uu]);if(chN)noti[chN]=1;}}
         ls.forEach(function(doc){try{var chL=foChiave((doc.data()||{}).name);if(chL)noti[chL]=1;}catch(e){}});
-        out.__amb=amb;out.__noti=noti;return out;
+        /* rev 44: ore per account (uid) e righe light per nome, a parte: le usa foSuggDi per chi e' collegato in Anagrafiche (legami.fo) */
+        var perAcc={},ka;for(ka in perUid){var sq=ka.split("|"),ua=sq[0],ma=parseInt(sq[1],10);if(!perAcc[ua])perAcc[ua]=[0,0,0,0,0,0,0,0,0,0,0,0];perAcc[ua][ma-1]+=foAggMese(perUid[ka]);}
+        for(ka in perAcc){for(i=0;i<12;i++)perAcc[ka][i]=Math.round(perAcc[ka][i]*100)/100;}
+        var ligR={};for(c in lig){ligR[c]=[];for(i=0;i<12;i++)ligR[c][i]=Math.round(lig[c][i]*100)/100;}
+        out.__amb=amb;out.__noti=noti;out.__uid=perAcc;out.__lig=ligR;return out;
       });
     });
   });
@@ -4412,7 +4416,12 @@ var FOfallito={},FOletto={},FO_RIPROVA=60000,FO_SCADE=300000;
 function foRidisegna(){var a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){if(!foRidisegna._t){foRidisegna._t=setTimeout(function(){foRidisegna._t=null;foRidisegna();},1500);}return;}try{render();}catch(e){}}
 function foSuggerimentiAnno(yr){var y=parseInt(yr,10);if(isNaN(y))return null;if(foStato!=="collegato"||!FOdb)return null;var ora=Date.now();var c=FOcacheAnno[y]||null;if(c&&!(FOletto[y]&&ora-FOletto[y]>FO_SCADE))return c;if(FOpending[y])return c;if(!c&&FOfallito[y]&&ora-FOfallito[y]<FO_RIPROVA)return null;FOpending[y]=true;foCostruisciAnno(y).then(function(res){var cambiato=true;try{cambiato=!c||JSON.stringify(res)!==JSON.stringify(c);}catch(e){}FOcacheAnno[y]=res;FOletto[y]=Date.now();FOpending[y]=false;delete FOfallito[y];if(cambiato)foRidisegna();}).catch(function(e){gsiErr("database",e);FOpending[y]=false;FOfallito[y]=Date.now();if(c)FOletto[y]=Date.now();foErr=String(e&&e.message||e);});return c;}
 /* per un collaboratore: {ore:[12]} oppure {amb:true} oppure null */
-function foSuggDi(op,yr){var mp=foSuggerimentiAnno(yr);if(!mp)return null;var ch=foChiave(op&&op.name);if(!ch)return null;if(mp.__amb&&mp.__amb[ch])return{amb:true};var arr=mp[ch];if(!arr){if(mp.__noti&&!mp.__noti[ch])return{nessuno:true};return null;}return{ore:arr};}   /* rev 32: «nessuno» = nessun nome uguale in Fogli ore */
+/* rev 44 (24/12/2026, Fase 1; Christian: «Ok» alla proposta): l'account di Fogli ore collegato alla persona in Anagrafiche (legami.fo, Anagrafiche rev 16).
+   Vale solo se la scheda e' collegata ad Anagrafiche (op.anaId) e la lettura di Anagrafiche dice lo stesso identificativo. */
+function foLegame(op){if(!op||!op.anaId||!anaCen||!anaCen.perCol)return"";var c=anaCen.perCol[anaCenChiave(op)];return(c&&c.id===op.anaId&&c.fo)?String(c.fo):"";}
+function foSuggDi(op,yr){var mp=foSuggerimentiAnno(yr);if(!mp)return null;var ch=foChiave(op&&op.name);
+  var leg=foLegame(op);if(leg&&mp.__uid){var ac=mp.__uid[leg]||null,li=(ch&&mp.__lig)?mp.__lig[ch]:null,ar=[],m;for(m=0;m<12;m++)ar[m]=(ac&&ac[m]>0)?ac[m]:(li?li[m]:0);return{ore:ar,acc:true};}   /* rev 44: dall'account collegato, niente omonimi né nomi diversi; per ogni mese l'account se ha ore, altrimenti la riga light col nome (come la rev 28) */
+  if(!ch)return null;if(mp.__amb&&mp.__amb[ch])return{amb:true};var arr=mp[ch];if(!arr){if(mp.__noti&&!mp.__noti[ch])return{nessuno:true};return null;}return{ore:arr};}   /* rev 32: «nessuno» = nessun nome uguale in Fogli ore */
 function foFmtOre(v){var n=Math.round(Number(v)*100)/100;if(!isFinite(n))return"";if(n===Math.floor(n))return String(n);var s=n.toFixed(2);s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace(".",",");}
 /* avvio/accesso/uscita del collegamento (login admin a Firebase, SOLA LETTURA) */
 function foInit(){if(FOapp)return true;if(!foDisponibile()){foStato="nonsdk";return false;}try{FOapp=firebase.initializeApp(FO_CFG,"fogliore");FOdb=FOapp.firestore();FOauth=FOapp.auth();FOauth.onAuthStateChanged(function(user){if(user&&user.email){foStato="collegato";foUtente=user.email;}else{foStato="spento";foUtente="";anaCen.fresca=false;}FOcacheAnno={};FOpending={};FOfallito={};FOletto={};try{render();}catch(e){}if(foStato==="collegato")anaCenLeggi(true);});return true;}catch(e){foStato="errore";foErr=String(e&&e.message||e);return false;}}
@@ -4444,7 +4453,7 @@ function anaCenLeggi(forza){
   if(!forza&&anaCen.err&&(Date.now()-(anaCen.errQuando||0))<60000)return;   /* dopo un errore non si riprova prima di 60 s (niente giri infiniti, come la rev 25) */
   anaCenInCorso=true;
   FOdb.collection("anagrafiche").get().then(function(snap){
-    var per={};snap.forEach(function(d){var x=d.data()||{};var k=x.legami&&x.legami.col;if(k!=null&&String(k)!==""){var o={id:d.id};for(var j=0;j<ANA_CEN_CAMPI.length;j++)o[ANA_CEN_CAMPI[j]]=(x[ANA_CEN_CAMPI[j]]==null?"":String(x[ANA_CEN_CAMPI[j]]));o.col=!!x.col;o.archiviata=!!x.archiviata;per[String(k)]=o;}});
+    var per={};snap.forEach(function(d){var x=d.data()||{};var k=x.legami&&x.legami.col;if(k!=null&&String(k)!==""){var o={id:d.id};for(var j=0;j<ANA_CEN_CAMPI.length;j++)o[ANA_CEN_CAMPI[j]]=(x[ANA_CEN_CAMPI[j]]==null?"":String(x[ANA_CEN_CAMPI[j]]));o.col=!!x.col;o.archiviata=!!x.archiviata;o.fo=(x.legami&&x.legami.fo)?String(x.legami.fo):"";per[String(k)]=o;}});
     anaCen={perCol:per,quando:Date.now(),err:"",fresca:true};
     try{localStorage.setItem(ANA_CEN_KEY,JSON.stringify({perCol:per,quando:anaCen.quando}));}catch(e){}
     anaCenInCorso=false;anaCenApplica();try{render();}catch(e){}

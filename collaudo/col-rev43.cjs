@@ -19,7 +19,7 @@ async function apri(browser, url, id, dati, vp) {
   const page = await L.nuovaPagina(ctx); await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(300); await L.sblocca(page, '123456'); await page.waitForTimeout(300);
   await page.evaluate(() => { A.v = 'cover'; render(); }); await page.waitForTimeout(250); return { ctx, page };
 }
-const testo = pg => pg.evaluate(() => document.body.innerText.replace(/rev 4[23] · \d\d[a-z]{3}\d\d/g, 'REV').replace(/\s+/g, ' '));
+const testo = pg => pg.evaluate(() => document.body.innerText.replace(/rev 4\d · \d\d[a-z]{3}\d\d/g, 'REV').replace(/\s+/g, ' '));
 const riquadro = pg => pg.evaluate(() => { const b = document.querySelector('.avv-cov'); if (!b) return null;
   return { t: b.innerText.replace(/\s+/g, ' '), ok: b.classList.contains('avv-cov-ok'), op: [...b.querySelectorAll('.avv-cov-op')].map(x => x.innerText.trim()),
     p: [...b.querySelectorAll('.avv-cov-op')].map(x => [...x.parentElement.querySelectorAll('.avv-cov-p')].map(y => y.innerText.trim())) }; });
