@@ -13,7 +13,7 @@ async function apri(browser, url, id, opz) {
   if (opz.senzaLib) await ctx.route('**/gestionale-v1.js', r => r.abort());
   const page = await L.nuovaPagina(ctx); await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(300); await L.sblocca(page, '123456'); await page.waitForTimeout(300); return { ctx, page };
 }
-const testo = pg => pg.evaluate(() => document.body.innerText.replace(/rev 4[12] · \d\d[a-z]{3}\d\d/g, 'REV').replace(/\s+/g, ' '));
+const testo = pg => pg.evaluate(() => { document.querySelectorAll('.avv-cov').forEach(e => e.style.display = 'none'); return document.body.innerText; }).then(t => t.replace(/rev 4\d · \d\d[a-z]{3}\d\d/g, 'REV').replace(/\s+/g, ' '));   /* dalla rev 43 il riquadro degli avvisi della copertina si nasconde prima del confronto (attesa aggiornata, non aggirata) */
 const pulsanti = pg => pg.evaluate(() => Array.from(document.querySelectorAll('button')).filter(b => b.offsetParent).map(b => [b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('data-col') || '', getComputedStyle(b).backgroundColor].join('|')));
 const registro = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('spazioireos_errori') || '[]'));
 async function cambiaESalva(pg, ore) {
@@ -27,7 +27,7 @@ async function cambiaESalva(pg, ore) {
     V.gsi = await page.evaluate(() => typeof window.GSI); await ctx.close(); }
   const { ctx, page } = await apri(browser, L.URL, 'r42-v42');
   const tg = await page.evaluate(() => (document.body.textContent.match(/rev \d+ · \d\d[a-z]{3}\d\d/) || [''])[0]);
-  rec('S01', 'Targhetta della rev ' + REVF, 'rev ' + REVF + ' · 23dic26', tg, tg === 'rev ' + REVF + ' · 23dic26');
+  rec('S01', 'Targhetta della rev ' + REVF + ' (data letta dal file: attesa aggiornata, non aggirata)', 'rev ' + REVF, tg, tg.indexOf('rev ' + REVF + ' · ') === 0);
   const v = await page.evaluate(() => window.GSI && GSI.versione);
   rec('S02', 'La rev 41 non ha la libreria, la rev ' + REVF + ' sì (v1)', 'undefined · v1', V.gsi + ' · ' + v, V.gsi === 'undefined' && v === 'v1');
   await page.evaluate(() => { A.v = 'cover'; render(); }); await page.waitForTimeout(250);

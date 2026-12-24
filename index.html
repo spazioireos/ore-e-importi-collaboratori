@@ -814,9 +814,9 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev42";
+var REV_FILE="rev43";
 /* rev 42 (23/12/2026, Fase 1): registro degli errori della libreria comune (spazioireos_errori, nel browser, senza dati delle persone). */
-if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 42");}
+if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 43");}
 function gsiErr(tipo,e){try{if(window.GSI&&GSI.errori)GSI.errori.registra(tipo,String((e&&e.code?e.code+": ":"")+((e&&e.message)||e||"")),"");}catch(x){}}
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
@@ -1467,7 +1467,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 42 \u00b7 23dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 43 \u00b7 24dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -1529,6 +1529,7 @@ function rCov(){
   // ===== POST-IT: cadenza di pagamento, nominativi raggruppati =====
   h+=rCadenzaBox();
   h+=anaDaCreareHTML();   /* rev 31 */
+  h+=avvisiCopertinaHTML();   /* rev 43 */
   h+='<div style="display:none">';
   h+='</div>';
   h+='</div><div class="op-grid">';
@@ -3437,6 +3438,7 @@ function numIT(v){if(v===null||v===undefined||v==="")return 0;return parseFloat(
    M6    per ogni atto «a ore» con importo: avviso se nel suo periodo un servizio con ore ha una tariffa diversa (niente si cambia da solo).
    M10   scritte degli avvisi a 12,5px e piu'. ⚠ Diciture nuove scritte da Claude: i nuovi avvisi. */
 function avvisoArancio(tit,txt){
+  if(window._avvRacc)window._avvRacc.push({tit:tit,txt:txt});   /* rev 43: il riquadro della copertina raccoglie gli stessi avvisi della scheda */
   return '<div class="anag-alert" style="background:#ef6c00;color:#fff;padding:7px 12px;font-weight:900;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
     '<span style="font-size:15px">⚠</span><span>'+tit+'</span><span style="font-weight:500;font-size:12.5px">'+txt+'</span></div>';
 }
@@ -4274,7 +4276,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 42 \u00b7 23dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 43 \u00b7 24dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4465,6 +4467,41 @@ function anaDaCreareHTML(){
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
   for(var i=0;i<l.length;i++)h+='<button class="btn btn-sm ana-crea" style="background:#14532d;color:#fff" onclick="anaCreaScheda('+i+')" title="Crea la scheda di '+escHTML(l[i])+': i dati personali arriveranno da Anagrafiche">+ Crea scheda '+escHTML(l[i])+'</button>';
   return h+'</div></div>';
+}
+/* rev 43 (24/12/2026, Fase 1, P8a; Christian: «Ok» alla proposta): riquadro unico degli avvisi nella copertina. Per ogni scheda gli stessi avvisi
+   che compaiono aprendola (rAnagAlerts: massimale di ore superato, massimale della proroga non indicato o superato, ore oltre la data di conclusione,
+   tariffa diversa dall'importo dell'atto) piu' «A DEBITO» (come il cartellino della scheda). Solo lettura: niente si calcola di nuovo e niente cambia.
+   Toccando il nome si apre la scheda. ⚠ Diciture nuove, scritte da Claude: titolo, «Nessun avviso nelle schede», «A DEBITO ‹anno›», i suggerimenti. */
+function avvisiScheda(i){
+  var l=[];window._avvRacc=l;
+  try{rAnagAlerts(i)}catch(e){}
+  window._avvRacc=null;
+  var op=A.d[i],yrs=gY(op);
+  for(var y=0;y<yrs.length;y++){var cl=compLiq(op,yrs[y]);if(cl&&cl.impRes<0)l.push({tit:"A DEBITO "+yrs[y],txt:"credito residuo € "+f2(cl.impRes)})}
+  return l;
+}
+function avvisiCopertinaHTML(){
+  var righe=[],tot=0;
+  for(var i=0;i<A.d.length;i++){var l=avvisiScheda(i);if(l.length){righe.push({i:i,nome:A.d[i].name||"",l:l});tot+=l.length}}
+  if(!righe.length)return '<div class="avv-cov avv-cov-ok" style="margin:8px 0;padding:6px 10px;border-radius:8px;background:#f0fdf4;border:1.5px solid #86efac;color:#14532d;font-size:13px">\u2705 Nessun avviso nelle schede.</div>';
+  righe.sort(function(a,b){var x=a.nome.toLowerCase(),z=b.nome.toLowerCase();return x<z?-1:x>z?1:0});
+  var ch=!!A.avvChiuso;
+  var h='<div class="avv-cov" style="margin:8px 0;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1.5px solid #fdba74;color:#7c2d12;font-size:13px">';
+  h+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:14.5px">\u26a0 Avvisi delle schede: '+tot+' in '+righe.length+' '+(righe.length===1?'scheda':'schede')+'</b>';
+  h+='<button class="btn btn-sm avv-cov-tg" onclick="A.avvChiuso=!A.avvChiuso;render()" title="'+(ch?'Mostra':'Nascondi')+' l\u2019elenco degli avvisi">'+(ch?'\u25be Mostra':'\u25b4 Nascondi')+'</button></div>';
+  if(!ch){
+    h+='<div style="font-size:12.5px;margin:3px 0 5px">Sono gli stessi avvisi che compaiono aprendo la scheda. Tocca il nome per aprirla.</div>';
+    h+='<div class="avv-cov-l" style="display:flex;flex-direction:column;gap:4px">';
+    for(var k=0;k<righe.length;k++){var rg=righe[k];
+      h+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:3px 0;border-top:1px solid #fed7aa">';
+      h+='<button class="btn btn-sm avv-cov-op" onclick="openS('+rg.i+')" title="Apri la scheda di '+escHTML(rg.nome)+'">'+escHTML(rg.nome)+'</button>';
+      h+='<span style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">';
+      for(var j=0;j<rg.l.length;j++){var av=rg.l[j];var deb=av.tit.indexOf("A DEBITO")===0;
+        h+='<span class="avv-cov-p" title="'+escHTML(String(av.txt).replace(/<[^>]*>/g,""))+'" style="background:'+(deb?'#c62828':'#ef6c00')+';color:#fff;font-weight:800;font-size:12.5px;padding:2px 8px;border-radius:10px">'+av.tit+'</span>'}
+      h+='</span></div>'}
+    h+='</div>';
+  }
+  return h+'</div>';
 }
 function anaCreaScheda(i){var l=anaDaCreare();if(!l[i])return;A.daAna=l[i];A.modal="newop";render();try{var y=document.getElementById("nYr");if(y)y.value=String(new Date().getFullYear());var r=document.getElementById("nR");if(r)r.focus();}catch(e){}}
 window.anaCreaScheda=anaCreaScheda;

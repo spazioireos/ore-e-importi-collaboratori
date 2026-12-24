@@ -167,3 +167,7 @@ LibreOffice, pdfinfo, pdftotext, unzip; `COL_PNG` salva le prime pagine. **23/0*
   Batteria: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 · `col-rev21` 53 + 1
   informativo · `rev22` 25 · `rev25` 25 · `rev26` 15 · `rev27` 19 · `rev28` 10 · `rev29` 18 · `rev30` 22 · `rev32` 17 · `rev33` 23 · `rev34` 20 · `rev35` 25 ·
   `rev35b` 15 · `rev36` 10 · `rev37` 13 · `rev38` 52, zero falliti. Nessuna attesa da aggiornare.
+
+## rev 43 (24/12/2026, sul ramo): riquadro unico degli avvisi in copertina
+`col-rev43.cjs` **17/0** (serve la copia della rev 42 in `comune/.banco/col42`). `col-rev42.cjs` aggiornato (data della targhetta dal file, riquadro nascosto prima del confronto).
+Batteria `col-a01-*`, `col-rev21`…`col-rev42` a zero falliti; `ic-01-b4`, `ic-04-b12`, `ic-01-b7` superati.
