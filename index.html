@@ -814,9 +814,9 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev44";
+var REV_FILE="rev45";
 /* rev 42 (23/12/2026, Fase 1): registro degli errori della libreria comune (spazioireos_errori, nel browser, senza dati delle persone). */
-if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 44");}
+if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 45");}
 function gsiErr(tipo,e){try{if(window.GSI&&GSI.errori)GSI.errori.registra(tipo,String((e&&e.code?e.code+": ":"")+((e&&e.message)||e||"")),"");}catch(x){}}
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
@@ -1316,6 +1316,7 @@ function fitW(){
 }
 function zoom100(){zoomScrivi(1);zoomApplica(1)}
 function render(){
+  try{anaAutoCrea();}catch(e){}   /* rev 45: le persone «Collaboratore» di Anagrafiche hanno la scheda da sole */
   try{anaCenApplica();}catch(e){}   /* rev 29: copia dei dati di Anagrafiche (anche l'ultima lettura tenuta in questo browser) */
   if(A.v==="sheet"&&A.anagOpen)try{anaCenLeggi(false);}catch(e){}   /* rilettura se l'ultima ha piu' di 60 s */
   if(A.v==="cover")try{anaCenLeggi(false);}catch(e){}   /* rev 31: anche in copertina, per le persone «da creare» (al piu' una lettura al minuto) */
@@ -1467,7 +1468,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 44 \u00b7 24dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 45 \u00b7 26dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -3947,7 +3948,7 @@ function confAY(ny){
 }
 function openS(i){A.sel=i;A.v="sheet";A.anagOpen=false;A.attoOpen=-1;window._anagAltro={};render();window.scrollTo(0,0)}
 function goBack(){if(A.dirty&&!confirm("Modifiche non salvate. Uscire?"))return;A.v="cover";render()}
-function delOp(i){if(confirm("Eliminare "+A.d[i].sheet+"?")){A.d.splice(i,1);markD();A.v="cover";render()}}
+function delOp(i){if(confirm("Eliminare "+A.d[i].sheet+"?")){var kE=anaCenChiave(A.d[i]);if(anaCen&&anaCen.perCol&&anaCen.perCol[kE])anaEsclusiAgg(kE,true);A.d.splice(i,1);markD();A.v="cover";render()}}   /* rev 45: chi è in Anagrafiche non torna da solo */
 function creaOp(){
   var nm=document.getElementById('nN').value.trim().toUpperCase();
   var sh=document.getElementById('nS').value.trim();
@@ -3968,7 +3969,7 @@ function creaOp(){
   var yrs={};yrs[yr]={default_rate:rt,services:[{name:vc,residual:0,hours:eL(),rate:rt}],payments:[]};
   if(A.daAna)nm=A.daAna;   /* rev 31: il legame con Anagrafiche e' il nome */
   A.d.push({sheet:sh,name:nm,years:yrs});
-  if(A.daAna){A.daAna=null;try{anaCenApplica();}catch(eA){}}
+  if(A.daAna){anaEsclusiAgg(A.daAna,false);A.daAna=null;try{anaCenApplica();}catch(eA){}}
   A.modal=null;markD();A.sel=A.d.length-1;A.v="sheet";render();
 }
 render();
@@ -4276,7 +4277,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 44 \u00b7 24dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 45 \u00b7 26dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}
@@ -4469,13 +4470,34 @@ function anaDaCreare(){
   var out=[];for(var k in anaCen.perCol){if(!Object.prototype.hasOwnProperty.call(anaCen.perCol,k))continue;var c=anaCen.perCol[k];if(c&&c.col===true&&!c.archiviata&&!ci[k])out.push(k);}
   out.sort();return out;
 }
+/* rev 45 (26/12/2026, Christian: «Se metto un nome in anagrafica lo voglio già inserito nella pagina propria; non farmi fare +crea scheda …
+   crea tu e al più io modifico con cio' che serve»): dopo ogni lettura di Anagrafiche le schede mancanti si creano DA SOLE (in memoria: serve
+   ✔ Salva), con l'anno di oggi, una riga di servizio vuota e la tariffa di riserva 18 (come «Nuovo Operatore» lasciato vuoto). Chi si elimina qui
+   resta in un elenco di questo browser («spazioireos_opoc_anaesclusi») e non torna da solo: per lui resta il «+ Crea scheda» di prima.
+   ⚠ Dicitura nuova, scritta da Claude: la riga «Create da sole, da Anagrafiche, …». */
+function anaEsclusi(){try{var a=JSON.parse(localStorage.getItem("spazioireos_opoc_anaesclusi")||"[]");return Object.prototype.toString.call(a)==="[object Array]"?a:[];}catch(e){return[];}}
+function anaEsclusiAgg(k,metti){var a=anaEsclusi(),o=[];for(var i=0;i<a.length;i++)if(a[i]!==k)o.push(a[i]);if(metti)o.push(k);try{if(o.length)localStorage.setItem("spazioireos_opoc_anaesclusi",JSON.stringify(o));else localStorage.removeItem("spazioireos_opoc_anaesclusi");}catch(e){}}
+function anaAutoCrea(){
+  if(!anaCen||!anaCen.fresca||!A||!A.d)return 0;
+  var l=anaDaCreare(),es=anaEsclusi(),y=String(new Date().getFullYear()),n=0;
+  for(var i=0;i<l.length;i++){var k=l[i];if(es.indexOf(k)>=0)continue;
+    var yrs={};yrs[y]={default_rate:18,services:[{name:null,residual:0,hours:eL(),rate:18}],payments:[]};
+    A.d.push({sheet:k,name:k,years:yrs});A.anaAuto=(A.anaAuto||[]).concat([k]);n++;}
+  if(n)markD();
+  return n;
+}
 function anaDaCreareHTML(){
-  var l=anaDaCreare();if(!l.length)return"";
+  var l=anaDaCreare(),es=anaEsclusi(),au=A.anaAuto||[],vis=[];
+  for(var q=0;q<l.length;q++)if(es.indexOf(l[q])>=0)vis.push(q);
+  if(!vis.length&&!au.length)return"";
   var h='<div class="ana-crea-box" style="margin:8px 0;padding:8px 10px;border-radius:8px;background:#ecfdf5;border:1.5px solid #86efac;color:#14532d;font-size:13px">';
-  h+='\ud83d\uddc2 In <b>Anagrafiche</b> '+(l.length===1?'c\u2019\u00e8 <b>1</b> persona segnata «Collaboratore» che qui non ha ancora una scheda':'ci sono <b>'+l.length+'</b> persone segnate «Collaboratore» che qui non hanno ancora una scheda')+':';
+  if(au.length){var nm=[];for(var a=0;a<au.length;a++)nm.push(escHTML(au[a]));h+='<div class="ana-auto"'+(vis.length?' style="margin-bottom:6px"':'')+'>\ud83d\uddc2 '+(au.length===1?'Creata da sola, da Anagrafiche, la scheda di ':'Create da sole, da Anagrafiche, le schede di ')+'<b>'+nm.join(", ")+'</b>: controlla tariffa e servizio, poi premi <b>\u2714 Salva</b>.</div>';}
+  if(vis.length){
+  h+='\ud83d\uddc2 In <b>Anagrafiche</b> '+(vis.length===1?'c\u2019\u00e8 <b>1</b> persona segnata «Collaboratore» che qui non ha ancora una scheda':'ci sono <b>'+vis.length+'</b> persone segnate «Collaboratore» che qui non hanno ancora una scheda')+':';
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
-  for(var i=0;i<l.length;i++)h+='<button class="btn btn-sm ana-crea" style="background:#14532d;color:#fff" onclick="anaCreaScheda('+i+')" title="Crea la scheda di '+escHTML(l[i])+': i dati personali arriveranno da Anagrafiche">+ Crea scheda '+escHTML(l[i])+'</button>';
-  return h+'</div></div>';
+  for(var v=0;v<vis.length;v++){var i=vis[v];h+='<button class="btn btn-sm ana-crea" style="background:#14532d;color:#fff" onclick="anaCreaScheda('+i+')" title="Crea la scheda di '+escHTML(l[i])+': i dati personali arriveranno da Anagrafiche">+ Crea scheda '+escHTML(l[i])+'</button>';}
+  h+='</div>';}
+  return h+'</div>';
 }
 /* rev 43 (24/12/2026, Fase 1, P8a; Christian: «Ok» alla proposta): riquadro unico degli avvisi nella copertina. Per ogni scheda gli stessi avvisi
    che compaiono aprendola (rAnagAlerts: massimale di ore superato, massimale della proroga non indicato o superato, ore oltre la data di conclusione,

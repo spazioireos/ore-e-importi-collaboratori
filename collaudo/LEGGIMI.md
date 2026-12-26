@@ -174,3 +174,6 @@ Batteria `col-a01-*`, `col-rev21`…`col-rev42` a zero falliti; `ic-01-b4`, `ic-
 
 ## rev 44 (24/12/2026, sul ramo): «TS» dall'account collegato in Anagrafiche
 `col-rev44.cjs` **12/0** (serve la copia della rev 43 in `comune/.banco/col43`). `col-rev43` S03: la targhetta della rev 44 entra nel filtro del confronto.
+
+## rev 45 (26/12/2026, sul ramo): schede create da sole da Anagrafiche
+`col-rev45.cjs` **9/0** (serve la copia della rev 44 in `comune/.banco/col44`). Batteria a zero falliti: `col-a01-base` 47 · `calc` 35 · `dati` 27 + 1 non verificato · `graf` 47 · `col-rev41` 18 · `rev42` 17 · `rev43` 17 · `rev44` 12.
