@@ -16,7 +16,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <!-- rev 42 (23/12/2026, Fase 1): libreria comune v1, registro degli errori nel browser. Senza libreria l'app funziona come prima. -->
-<script src="https://spazioireos.github.io/rendicontazione-usoint/comune/v1/gestionale.js"></script>
+<script src="https://spazioireos.github.io/rendicontazione-usoint/comune/v2/gestionale.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
@@ -502,6 +502,7 @@ function sv(){
   A.d.sort(function(a,b){var na=(a.name||"").toLowerCase();var nb=(b.name||"").toLowerCase();return na<nb?-1:na>nb?1:0});
   localStorage.setItem(LSK,JSON.stringify(A.d));
   timbroSegna();   /* rev 15 (punto 4) */
+  var _regR=colRegDopoSalvataggio();   /* rev 46: righe del registro (si scrivono dopo l'avviso) */
   // La bozza dell'atto in blocco NON si cancella qui: resta finche' non premi tu "Svuota bozza".
   A.dirty=false;render();
   // Auto-backup: scarica JSON nei Download
@@ -515,6 +516,7 @@ function sv(){
   }catch(e2){console.log("Download backup:",e2.message)}
   if(driveToken){driveSave();toast("Salvato + backup scaricato + Drive!","#2e7d32")}
   else{toast("Salvato + backup scaricato!","#2e7d32")}
+  colRegAggiungi(_regR);   /* rev 46 */
 }catch(e){gsiErr("salvataggio",e);toast("Errore salvataggio: "+e.message,"#c62828")}}
 
 // BACKUP: export all data to JSON file
@@ -525,7 +527,7 @@ function pacchetto(){
   try{li=listLeggi()}catch(e){}
   try{be=belExtra()}catch(e){}
   return{formato:"opoc-3",versione:3,creato:new Date().toISOString(),
-    operatori:A.d,modello:t?t:null,listino:li,belfiore:be};
+    operatori:A.d,modello:t?t:null,listino:li,belfiore:be,registro:colRegLeggi()};   /* rev 46: + registro delle modifiche di questo browser */
 }
 /* rev 13 (09/11/2026, difetto trovato dal collaudo delle INTERCONNESSIONI).
    Prima bastava `Array.isArray(data)`: un file JSON qualunque, per esempio `[1,2,3]`, veniva
@@ -612,7 +614,7 @@ function scarta(data){
   // Accetta il formato nuovo e tutti i precedenti: un backup vecchio resta valido
   if(Array.isArray(data))return (paionoOperatori(data)&&strutturaOperatori(data))?{operatori:data,modello:null,listino:null,belfiore:null}:null;
   if(data&&Array.isArray(data.operatori))return (paionoOperatori(data.operatori)&&strutturaOperatori(data.operatori))?{operatori:data.operatori,modello:data.modello||null,
-    listino:data.listino||null,belfiore:data.belfiore||null}:null;
+    listino:data.listino||null,belfiore:data.belfiore||null,registro:Array.isArray(data.registro)?data.registro:null}:null;
   return null;
 }
 // Rimette in funzione listino e codici catastali presi da un backup
@@ -671,6 +673,7 @@ function impJSON(){
         var pk=scartaSicuro(ev.target.result);
         if(pk===undefined)return;
         var foto=impFoto();   /* rev 21: rete di sicurezza */
+        var _pN=(A.d&&A.d.length)||0;   /* rev 46 */
         A.d=pk.operatori;
         localStorage.setItem(LSK,JSON.stringify(pk.operatori));
         var msgM="";
@@ -680,6 +683,7 @@ function impJSON(){
         msgM+=ripristinaExtra(pk);
         A.dirty=false;A.v="cover";A.modal=null;
         try{render();}catch(eR){impRimetti(foto);try{render();}catch(eR2){}alert("Import annullato: con questi dati la pagina non si disegna ("+String(eR&&eR.message||eR)+"). Ho rimesso tutto com'era prima.");return;}
+        colRegRipristino(pk,_pN,"backup dal computer \u00ab"+String(f.name||"")+"\u00bb");   /* rev 46 */
         toast("Backup ripristinato! ("+pk.operatori.length+" operatori"+msgM+")","#1565c0");
       }catch(err){alert("Errore: "+err.message);}
     };
@@ -689,6 +693,7 @@ function impJSON(){
 }
 // rst() rimossa
 var A={d:ld(),v:"cover",sel:null,q:"",fr:"",modal:null,dirty:false};
+try{colRegBase=localStorage.getItem(LSK)||"[]"}catch(e){colRegBase="[]"}   /* rev 46: base del registro = ultimo salvataggio */
 // ===== COLORI SERVIZI/ATTRIBUZIONI =====
 // Tavolozza 12 pastelli tenui
 var PALETTE=["#c8e6c9","#bbdefb","#f8bbd0","#fff9c4","#e1bee7","#ffe0b2","#b2dfdb","#b3e5fc","#d1c4e9","#f0e4d0","#dcedc8","#eceff1"];
@@ -697,6 +702,7 @@ var TKEY="spazioireos_opoc_modello";
 var BKEY="spazioireos_opoc_belfiore";
 var ZKEY="spazioireos_opoc_bozza_atto";
 var SKEY="spazioireos_opoc_listino";
+try{colRegBaseL=localStorage.getItem(SKEY)||"[]"}catch(e){colRegBaseL="[]"}   /* rev 46 */
 var colorMap=loadColors();
 function loadColors(){var s=localStorage.getItem(CKEY);if(s){try{return JSON.parse(s)}catch(e){}}return{}}
 function saveColors(){try{localStorage.setItem(CKEY,JSON.stringify(colorMap))}catch(e){}}
@@ -814,10 +820,84 @@ function R2(v,dec){dec=(dec==null)?2:dec;var n=Number(v);if(!isFinite(n))return 
 function rM(v){return R2((parseFloat(v)||0))}
 /* rev 23 (20/11/2026, Christian: «correggi»): i nomi dei file esportati seguono la convenzione
    «[descrizione] - ggmmmaa - revN - HH.MM.ext», senza trattini bassi. REV_FILE va aggiornata a ogni revisione. */
-var REV_FILE="rev45";
+var REV_FILE="rev46";
 /* rev 42 (23/12/2026, Fase 1): registro degli errori della libreria comune (spazioireos_errori, nel browser, senza dati delle persone). */
-if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 45");}
+if(window.GSI&&GSI.errori){GSI.errori.avvia("Collaboratori","rev 46");}
 function gsiErr(tipo,e){try{if(window.GSI&&GSI.errori)GSI.errori.registra(tipo,String((e&&e.code?e.code+": ":"")+((e&&e.message)||e||"")),"");}catch(x){}}
+
+/* rev 46 (26/12/2026, Fase 2c; Christian: «Prepara il passo 2c» — il 25/12 sul registro di Collaboratori: «Browser»).
+   REGISTRO DELLE MODIFICHE NEL BROWSER: Collaboratori non ha un cloud, quindi dopo ogni ✔ Salva riuscito (e dopo un ripristino da
+   backup) si aggiungono righe nella chiave «spazioireos_opoc_registro» di QUESTO browser, nello stesso formato del registro del cloud
+   (la pagina integrata le mostra nel 📜). Si confronta col salvataggio di prima, collaboratore per collaboratore (riconosciuto
+   dall'etichetta del foglio); il listino si confronta al ✔ Salva. Le righe entrano nel «⬇ Backup» (campo «registro») e, rimettendo un
+   backup, si uniscono a quelle che ci sono. Al più 150 righe per salvataggio; la chiave resta sotto 1 MB (escono le righe più vecchie).
+   Senza la libreria comune v2 l'app salva come prima, senza registro. */
+var RKEY="spazioireos_opoc_registro",REG_MAX_RIGHE=150,REG_MAX_CHAR=1000000;
+var colRegBase,colRegBaseL;   /* operatori e listino dell'ultimo salvataggio (testo): si riempiono all'avvio, più su (var A, SKEY) */
+function colRegLeggi(){try{var a=JSON.parse(localStorage.getItem(RKEY)||"[]");return Object.prototype.toString.call(a)==="[object Array]"?a:[]}catch(e){return []}}
+function colRegScriviTutte(a){var t=JSON.stringify(a);while(t.length>REG_MAX_CHAR&&a.length>1){a.shift();t=JSON.stringify(a)}if(a.length)localStorage.setItem(RKEY,t);else localStorage.removeItem(RKEY)}
+function colRegAggiungi(righe){
+  if(!righe||!righe.length)return true;
+  try{var a=colRegLeggi(),q=new Date().toISOString();
+    for(var i=0;i<righe.length;i++){var r=righe[i];r.id=q+"-"+i+"-"+Math.random().toString(36).slice(2,7);r.quando=q;r.uid="";r.chi="questo browser";r.app="Collaboratori";r.rev="rev 46";if(typeof r.nCampi!=="number")r.nCampi=(r.campi||[]).length;a.push(r)}
+    colRegScriviTutte(a);return true;
+  }catch(e){gsiErr("salvataggio",e);toast("\u26a0 Registro delle modifiche non scritto (la memoria del browser \u00e8 piena?). I dati sono salvati.","#e65100");return false}
+}
+/* righe di un backup: si uniscono a quelle di questo browser (senza doppioni), in ordine di tempo */
+function colRegUnisci(arr){
+  if(Object.prototype.toString.call(arr)!=="[object Array]"||!arr.length)return 0;
+  try{var a=colRegLeggi(),vis={},n=0,i;for(i=0;i<a.length;i++)if(a[i]&&a[i].id)vis[a[i].id]=1;
+    for(i=0;i<arr.length;i++){var r=arr[i];if(!r||typeof r!=="object"||typeof r.azione!=="string"||!r.id||vis[r.id])continue;vis[r.id]=1;a.push(r);n++}
+    a.sort(function(x,y){return String(x.quando||"")<String(y.quando||"")?-1:String(x.quando||"")>String(y.quando||"")?1:0});
+    colRegScriviTutte(a);return n;
+  }catch(e){gsiErr("salvataggio",e);return 0}
+}
+function colRegNorm(op){var o=JSON.parse(JSON.stringify(op||{})),y,i,m;
+  for(y in (o.years||{})){if(!Object.prototype.hasOwnProperty.call(o.years,y))continue;var sv=(o.years[y]&&o.years[y].services)||[];
+    for(i=0;i<sv.length;i++){if(sv[i]&&Object.prototype.toString.call(sv[i].hours)==="[object Array]"){var h={};for(m=0;m<12;m++)h[MO3[m]]=sv[i].hours[m];sv[i].hours=h}}}
+  return o}
+function colRegEt(k,op){
+  var m,j,L={name:"Nome",sheet:"Etichetta foglio",cadPag:"Cadenza di pagamento",anaId:"Collegamento ad Anagrafiche"};
+  if(L[k])return L[k];
+  if((m=/^years\.(\d+)\.services\[(\d+)\]\.(\w+)(?:\.(\w+))?$/.exec(k))){var s=(op&&op.years&&op.years[m[1]]&&op.years[m[1]].services&&op.years[m[1]].services[+m[2]-1])||{};
+    var f={name:"nome",rate:"tariffa \u20ac/h",residual:"residuo iniziale",startM:"dal mese",endM:"al mese",hours:"ore"}[m[3]]||m[3];
+    return m[1]+" \u2014 Servizio "+m[2]+(s.name?" (\u00ab"+s.name+"\u00bb)":"")+" \u2014 "+f+(m[4]?" "+m[4]:"")}
+  if((m=/^years\.(\d+)\.payments\[(\d+)\]\.(\w+)$/.exec(k)))return m[1]+" \u2014 Liquidazione "+m[2]+" \u2014 "+({date:"data",hours:"ore",rate:"\u20ac/h",attrib:"attribuzione",rimborso:"rimborso"}[m[3]]||m[3]);
+  if((m=/^years\.(\d+)\.(\w+)$/.exec(k)))return m[1]+" \u2014 "+({default_rate:"tariffa predefinita",rettOre:"rettifica credito \u2014 ore",rettImp:"rettifica credito \u2014 importo \u20ac"}[m[2]]||m[2]);
+  if((m=/^anag\.atti\[(\d+)\]\.(\w+)$/.exec(k))){for(j=0;j<ATTO_FIELDS.length;j++)if(ATTO_FIELDS[j][0]===m[2])return "Atto "+m[1]+" \u2014 "+ATTO_FIELDS[j][1];return "Atto "+m[1]+" \u2014 "+m[2]}
+  if((m=/^anag\.(\w+)$/.exec(k))){for(j=0;j<PERS_FIELDS.length;j++)if(PERS_FIELDS[j][0]===m[1])return "Anagrafica \u2014 "+PERS_FIELDS[j][1];return "Anagrafica \u2014 "+m[1]}
+  if((m=/^l\[(\d+)\]\.(\w+)$/.exec(k)))return "Listino \u2014 voce "+m[1]+" \u2014 "+({nome:"servizio",rate:"tariffa \u20ac/h",ruolo:"ruolo"}[m[2]]||m[2]);
+  return k}
+function colRegLab(c,op,nuovo){var o=[];for(var i=0;i<c.length;i++){if(nuovo&&(c[i].d===""||c[i].d==="0"))continue;if(o.length<200)o.push({c:colRegEt(c[i].c,op),p:c[i].p,d:c[i].d})}return o}
+function colRegChiave(o,i){return String((o&&(o.sheet||o.name))||("#"+(i+1))).replace(/\s+/g," ").trim().toUpperCase()}
+function colRegRighe(prima,dopo,lp,ld){
+  var R=window.GSI&&GSI.registro;if(!R)return [];
+  var mp={},md={},k,righe=[];
+  function metti(m,arr){for(var j=0;j<arr.length;j++){var b=colRegChiave(arr[j],j),kk=b,n=2;while(m[kk])kk=b+" ("+(n++)+")";m[kk]=arr[j]}}
+  metti(mp,prima||[]);metti(md,dopo||[]);
+  for(k in md){if(!Object.prototype.hasOwnProperty.call(md,k))continue;var nm=md[k].name||md[k].sheet||k;
+    if(!mp[k]){var c=R.differenze({},colRegNorm(md[k])),l=colRegLab(c,md[k],true);righe.push({azione:"nuovo collaboratore",oggetto:{nome:nm},campi:l,nCampi:l.length})}
+    else{var c2=R.differenze(colRegNorm(mp[k]),colRegNorm(md[k]));if(c2.length)righe.push({azione:"modifica collaboratore",oggetto:{nome:nm},campi:colRegLab(c2,md[k]),nCampi:c2.length})}}
+  for(k in mp){if(!Object.prototype.hasOwnProperty.call(mp,k)||md[k])continue;var an=[];for(var y in (mp[k].years||{}))if(Object.prototype.hasOwnProperty.call(mp[k].years,y))an.push(y);
+    righe.push({azione:"collaboratore eliminato",oggetto:{nome:mp[k].name||mp[k].sheet||k},campi:[{c:"Scheda",p:"presente",d:"eliminata"},{c:"Anni della scheda",p:an.join(", "),d:""}],nCampi:2})}
+  if(JSON.stringify(lp||[])!==JSON.stringify(ld||[])){var c3=R.differenze({l:lp||[]},{l:ld||[]});if(c3.length)righe.push({azione:"modifica listino",oggetto:{nome:"Listino dei servizi"},campi:colRegLab(c3,null),nCampi:c3.length})}
+  if(righe.length>REG_MAX_RIGHE){var resto=righe.length-REG_MAX_RIGHE+1;righe=righe.slice(0,REG_MAX_RIGHE-1);righe.push({azione:"altre modifiche",oggetto:{nome:"Altri collaboratori"},campi:[],nCampi:0,nota:"altre "+resto+" righe non scritte (troppe in un solo salvataggio)"})}
+  return righe}
+/* da chiamare DOPO che l'archivio è stato scritto: righe del salvataggio e nuova base */
+function colRegDopoSalvataggio(){
+  var righe=[];
+  try{var pr=colRegBase?JSON.parse(colRegBase):[],li=[];try{li=listLeggi()}catch(e1){}
+    righe=colRegRighe(pr,A.d,colRegBaseL?JSON.parse(colRegBaseL):[],li);
+    colRegBase=JSON.stringify(A.d);colRegBaseL=JSON.stringify(li);
+  }catch(e){gsiErr("salvataggio",e)}
+  return righe}
+function colRegNuovaBase(){try{colRegBase=JSON.stringify(A.d);colRegBaseL=JSON.stringify(listLeggi())}catch(e){}}
+/* riga del ripristino da backup (+ righe del registro portate dal backup) */
+function colRegRipristino(pk,primaN,come){
+  var n=0;try{n=colRegUnisci(pk&&pk.registro)}catch(e){}
+  colRegNuovaBase();
+  if(window.GSI&&GSI.registro)colRegAggiungi([{azione:"ripristino da backup",oggetto:{nome:"Tutti i collaboratori"},campi:[{c:"Collaboratori",p:String(primaN),d:String((pk&&pk.operatori&&pk.operatori.length)||0)}],nCampi:1,nota:come+(n?" \u00b7 righe del registro portate dal backup: "+n:"")}]);
+}
 var MESI_FILE=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 function nomeFile(desc,ext){var d=new Date();var p=function(n){return n<10?"0"+n:""+n};return desc+" - "+p(d.getDate())+MESI_FILE[d.getMonth()]+String(d.getFullYear()).slice(2)+" - "+REV_FILE+" - "+p(d.getHours())+"."+p(d.getMinutes())+"."+ext}
 /* rev 21 (19/11/2026, collaudo di Livello A). Una data IMPOSSIBILE come «31/02/2026» veniva
@@ -1468,7 +1548,7 @@ function rCadenzaBox(){
   return h;
 }
 function rCov(){
-  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 45 \u00b7 26dic26</span></p></div><div class="cover-body">';
+  var h='<div class="cover-header"><div class="cov-dx"><span id="driveSlot">'+driveStatusHTML()+'</span>'+salvaBtn()+'</div><h1>OPERATORI OCCASIONALI</h1><p>Spazio Ireos soc. Cooperativa sociale \u2014 '+A.d.length+' schede <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 46 \u00b7 26dic26</span></p></div><div class="cover-body">';
   var kpis={},allYrs={};
   for(var i=0;i<A.d.length;i++){var yrs=gY(A.d[i]);for(var y=0;y<yrs.length;y++){allYrs[yrs[y]]=1;var cl=compLiq(A.d[i],yrs[y]);if(!cl)continue;if(!kpis[yrs[y]])kpis[yrs[y]]={oR:0,iR:0};kpis[yrs[y]].oR+=cl.oreRes;kpis[yrs[y]].iR+=cl.impRes}}
   var kYrs=Object.keys(kpis).sort();
@@ -4195,6 +4275,7 @@ function doRecoveryRestore(){
         var pk=scartaSicuro(ev.target.result);
         if(pk===undefined)return;
         var foto=impFoto();   /* rev 21: rete di sicurezza */
+        var _pN=(A.d&&A.d.length)||0;   /* rev 46 */
         A.d=pk.operatori;
         localStorage.setItem(LSK,JSON.stringify(pk.operatori));
         var msgM="";
@@ -4206,6 +4287,7 @@ function doRecoveryRestore(){
         try{render();}catch(eR){impRimetti(foto);try{showRecovery();}catch(eR2){}alert("Import annullato: con questi dati la pagina non si disegna ("+String(eR&&eR.message||eR)+"). Ho rimesso tutto com'era prima.");return;}
         window._needsRecovery=false;
         updateDriveUI();
+        colRegRipristino(pk,_pN,"recupero dal computer \u00ab"+String(f.name||"")+"\u00bb");   /* rev 46 */
         toast("Dati recuperati! ("+pk.operatori.length+" operatori"+msgM+")","#2e7d32");
       }catch(err){alert("Errore: "+err.message)}
     };
@@ -4237,6 +4319,7 @@ function doRecoveryDrive(){
         try{pk=scartaSicuro(testo);}catch(eS){alert("File Drive vuoto o non valido."+(eS&&eS.message?"\n"+eS.message:""));return;}
         if(pk===undefined)return;
         var foto=impFoto();
+        var _pN=(A.d&&A.d.length)||0;   /* rev 46 */
         A.d=pk.operatori;
         localStorage.setItem(LSK,JSON.stringify(pk.operatori));
         var msgM="";
@@ -4246,6 +4329,7 @@ function doRecoveryDrive(){
         try{render();}catch(eR){impRimetti(foto);try{showRecovery();}catch(eR2){}alert("Import annullato: con questi dati la pagina non si disegna ("+String(eR&&eR.message||eR)+"). Ho rimesso tutto com'era prima.");return;}
         window._needsRecovery=false;
         updateDriveUI();
+        colRegRipristino(pk,_pN,"recupero da Google Drive");   /* rev 46 */
         toast("Dati recuperati da Drive! ("+pk.operatori.length+" operatori"+msgM+")","#2e7d32");
       }).catch(function(e){alert("Errore: "+e.message);driveLoad=origDriveLoad});
     });
@@ -4277,7 +4361,7 @@ function renderPin(){
   var el=document.getElementById('app');
   var h='<div class="pin-overlay"><div class="pin-box">';
   h+='<h2>OPERATORI OCCASIONALI</h2>';
-  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 45 \u00b7 26dic26</span></p>';
+  h+='<p>Spazio Ireos soc. Cooperativa sociale <span class="revtag" title="Revisione dell\u2019app: serve a capire se stai vedendo la versione aggiornata">rev 46 \u00b7 26dic26</span></p>';
   if(pinMode==="set"){h+='<p style="font-weight:700;color:#000">Imposta il PIN (6 cifre)</p>';}
   else if(pinMode==="confirm"){h+='<p style="font-weight:700;color:#000">Conferma il PIN</p>';}
   else{h+='<p style="font-weight:700;color:#000">Inserisci il PIN</p>';}

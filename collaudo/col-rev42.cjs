@@ -10,7 +10,7 @@ const dati = () => [
 async function apri(browser, url, id, opz) {
   opz = opz || {};
   const ctx = await L.nuovoContesto(browser, { id, dati: dati(), viewport: opz.vp || { width: 1280, height: 900 } });
-  if (opz.senzaLib) await ctx.route('**/gestionale-v1.js', r => r.abort());
+  if (opz.senzaLib) await ctx.route('**/gestionale-v*.js', r => r.abort())   /* dalla rev 46 la libreria è la v2 (= v1 + registro): si bloccano tutte e due */;
   const page = await L.nuovaPagina(ctx); await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(300); await L.sblocca(page, '123456'); await page.waitForTimeout(300); return { ctx, page };
 }
 const testo = pg => pg.evaluate(() => { document.querySelectorAll('.avv-cov').forEach(e => e.style.display = 'none'); return document.body.innerText; }).then(t => t.replace(/rev 4\d · \d\d[a-z]{3}\d\d/g, 'REV').replace(/\s+/g, ' '));   /* dalla rev 43 il riquadro degli avvisi della copertina si nasconde prima del confronto (attesa aggiornata, non aggirata) */
@@ -29,7 +29,7 @@ async function cambiaESalva(pg, ore) {
   const tg = await page.evaluate(() => (document.body.textContent.match(/rev \d+ · \d\d[a-z]{3}\d\d/) || [''])[0]);
   rec('S01', 'Targhetta della rev ' + REVF + ' (data letta dal file: attesa aggiornata, non aggirata)', 'rev ' + REVF, tg, tg.indexOf('rev ' + REVF + ' · ') === 0);
   const v = await page.evaluate(() => window.GSI && GSI.versione);
-  rec('S02', 'La rev 41 non ha la libreria, la rev ' + REVF + ' sì (v1)', 'undefined · v1', V.gsi + ' · ' + v, V.gsi === 'undefined' && v === 'v1');
+  rec('S02', 'La rev 41 non ha la libreria, la rev ' + REVF + ' sì (v1; dalla rev 46 v2)', 'undefined · v1/v2', V.gsi + ' · ' + v, V.gsi === 'undefined' && (v === 'v1' || v === 'v2'));
   await page.evaluate(() => { A.v = 'cover'; render(); }); await page.waitForTimeout(250);
   let t = await testo(page), b = await pulsanti(page);
   rec('S03', 'Copertina: testo identico alla rev 41 (salvo la targhetta)', V.cop.t.length, t.length, t === V.cop.t);

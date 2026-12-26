@@ -177,3 +177,8 @@ Batteria `col-a01-*`, `col-rev21`…`col-rev42` a zero falliti; `ic-01-b4`, `ic-
 
 ## rev 45 (26/12/2026, su `main`): schede create da sole da Anagrafiche
 `col-rev45.cjs` **9/0** (serve la copia della rev 44 in `comune/.banco/col44`). Batteria a zero falliti: `col-a01-base` 47 · `calc` 35 · `dati` 27 + 1 non verificato · `graf` 47 · `col-rev41` 18 · `rev42` 17 · `rev43` 17 · `rev44` 12.
+
+## rev 46 (26/12/2026, sul ramo, da approvare): registro delle modifiche nel browser (Fase 2, passo 2c)
+- `col-rev46.cjs` **18/0** (confronto con la rev 45 in `/col45/`: righe dopo ✔ Salva, nessuna riga senza modifiche, nuovo/eliminato/listino, backup con `registro`, unione al ripristino, memoria piena, tetto di 1 MB, senza libreria, testo e larghezza identici a 1280 e 390px).
+- Batteria a zero falliti: `col-a01-base` 47 · `calc` 35 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 · `contr` 15 · `col-rev38` 52 · `rev41` 18 · `rev42` 17 · `rev43` 17 · `rev44` 12 · `rev45` 9.
+  ⚠️ Attese aggiornate, non aggirate: `col-rev42` S02/S15 (libreria v1 o v2; senza libreria si bloccano tutte e due).
