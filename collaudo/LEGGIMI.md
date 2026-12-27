@@ -182,3 +182,8 @@ Batteria `col-a01-*`, `col-rev21`…`col-rev42` a zero falliti; `ic-01-b4`, `ic-
 - `col-rev46.cjs` **18/0** (confronto con la rev 45 in `/col45/`: righe dopo ✔ Salva, nessuna riga senza modifiche, nuovo/eliminato/listino, backup con `registro`, unione al ripristino, memoria piena, tetto di 1 MB, senza libreria, testo e larghezza identici a 1280 e 390px).
 - Batteria a zero falliti: `col-a01-base` 47 · `calc` 35 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 · `contr` 15 · `col-rev38` 52 · `rev41` 18 · `rev42` 17 · `rev43` 17 · `rev44` 12 · `rev45` 9.
   ⚠️ Attese aggiornate, non aggirate: `col-rev42` S02/S15 (libreria v1 o v2; senza libreria si bloccano tutte e due).
+
+## rev 47 (27/12/2026, sul ramo): libreria comune v3
+- `col-rev47.cjs` **11/0** (serve la copia della rev 46 in `comune/.banco/col46`; confronto delle righe del registro, dei dati e della pagina).
+- Batteria a zero falliti: `col-a01-base` 47 · `calc` 35 · `contr` 15 · `dati` 27 + 1 non verificato · `graf` 47 · `import2` 4 · `limiti` 7 · `ts` 23 · `col-rev38` 52 · `rev39` 24 · `rev40` 25 · `rev41` 18 · `rev42` 17 · `rev43` 17 · `rev44` 12 · `rev45` 9 · `rev46` 18; interconnessioni `ic-04-b12` 25/0, `ic-01-b4` 13/0 (+1 parziale come sempre), `ic-01-b7` 10/0; pagina integrata `int-rev23` 13/0.
+  ⚠️ Attese aggiornate, non aggirate: `col-rev42` S02 (anche v3), `col-rev46` Z02/Z04/Z15 (revisione 46 o successiva; blocco di ogni `gestionale-v*.js`).

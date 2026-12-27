@@ -11,7 +11,7 @@ const seed = [L.op('ROSSI MARIO', yr()), L.op('BIANCHI ANNA', yr())];
 async function apri(browser, cart, id, opz) {
   opz = opz || {};
   const ctx = await L.nuovoContesto(browser, { id, dati: seed, extra: opz.extra, viewport: opz.viewport || { width: 1280, height: 900 } });
-  if (opz.senzaLib) await ctx.route('**/gestionale-v2.js', r => r.abort());
+  if (opz.senzaLib) await ctx.route('**/gestionale-v*.js', r => r.abort());
   const page = await L.nuovaPagina(ctx);
   await page.goto(L.URL.replace('/col/index.html', '/' + cart + '/index.html'), { waitUntil: 'load' }); await page.waitForTimeout(300); await L.sblocca(page, '123456');
   await page.evaluate(() => { A.v = 'cover'; render(); });
@@ -28,12 +28,12 @@ const testo = r => r ? r.oggetto.nome + ' · ' + (r.campi || []).map(c => c.c + 
     rec('Z01', 'rev 45: il ✔ Salva funziona e non scrive nessun registro', (await L.ls(V.page, RK)) === null && JSON.parse(await L.ls(V.page, 'spazioireos_opoc')).find(o => o.name === 'ROSSI MARIO').years['2026'].services[0].hours[2] === 5);
     err = err.concat(V.page._errori); await V.ctx.close(); }
   const N = await apri(browser, 'col', 'r46-n'); const p = N.page;
-  rec('Z02', 'rev 46: libreria v2 caricata e all\'apertura il registro è vuoto', await p.evaluate(() => !!(window.GSI && GSI.registro)) && (await L.ls(p, RK)) === null);
+  rec('Z02', 'rev 46 (o successiva): libreria v2 o v3 caricata e all\'apertura il registro è vuoto', await p.evaluate(() => !!(window.GSI && GSI.registro)) && (await L.ls(p, RK)) === null);
   // 2. modifica
   await p.evaluate(() => { const o = A.d.find(x => x.name === 'ROSSI MARIO'); o.years['2026'].services[0].hours[2] = 5; o.years['2026'].services[0].rate = 22.5; markD(); }); await salva(p);
   let rr = await reg(p), r = ultima(rr, 'modifica collaboratore');
   rec('Z03', 'modifica: UNA riga «modifica collaboratore» con ore di marzo e tariffa, etichette leggibili', rr.length === 1 && !!r && r.oggetto.nome === 'ROSSI MARIO' && r.campi.some(c => c.c === '2026 — Servizio 1 («DOPOSCUOLA») — ore Mar' && c.p === '0' && c.d === '5') && r.campi.some(c => c.c === '2026 — Servizio 1 («DOPOSCUOLA») — tariffa €/h' && c.p === '20' && c.d === '22,5') && r.campi.length === 2, testo(r));
-  rec('Z04', 'la riga ha la forma del registro del cloud: app, rev 46, quando, chi «questo browser», id', !!r && r.app === 'Collaboratori' && r.rev === 'rev 46' && /^\d{4}-\d\d-\d\dT/.test(r.quando) && r.chi === 'questo browser' && !!r.id && r.nCampi === 2, JSON.stringify(r && { app: r.app, rev: r.rev, q: r.quando, chi: r.chi }));
+  rec('Z04', 'la riga ha la forma del registro del cloud: app, rev 46, quando, chi «questo browser», id', !!r && r.app === 'Collaboratori' && /^rev 4[6-9]$/.test(r.rev) && /^\d{4}-\d\d-\d\dT/.test(r.quando) && r.chi === 'questo browser' && !!r.id && r.nCampi === 2, JSON.stringify(r && { app: r.app, rev: r.rev, q: r.quando, chi: r.chi }));
   await salva(p);
   rec('Z05', '✔ Salva senza modifiche: nessuna riga in più', (await reg(p)).length === 1, (await reg(p)).length);
   // 3. nuovo, eliminato, listino

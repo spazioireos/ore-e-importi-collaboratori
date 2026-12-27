@@ -29,7 +29,7 @@ async function cambiaESalva(pg, ore) {
   const tg = await page.evaluate(() => (document.body.textContent.match(/rev \d+ · \d\d[a-z]{3}\d\d/) || [''])[0]);
   rec('S01', 'Targhetta della rev ' + REVF + ' (data letta dal file: attesa aggiornata, non aggirata)', 'rev ' + REVF, tg, tg.indexOf('rev ' + REVF + ' · ') === 0);
   const v = await page.evaluate(() => window.GSI && GSI.versione);
-  rec('S02', 'La rev 41 non ha la libreria, la rev ' + REVF + ' sì (v1; dalla rev 46 v2)', 'undefined · v1/v2', V.gsi + ' · ' + v, V.gsi === 'undefined' && (v === 'v1' || v === 'v2'));
+  rec('S02', 'La rev 41 non ha la libreria, la rev ' + REVF + ' sì (v1; dalla rev 46 v2; dalla rev 47 v3)', 'undefined · v1/v2/v3', V.gsi + ' · ' + v, V.gsi === 'undefined' && (v === 'v1' || v === 'v2' || v === 'v3'));
   await page.evaluate(() => { A.v = 'cover'; render(); }); await page.waitForTimeout(250);
   let t = await testo(page), b = await pulsanti(page);
   rec('S03', 'Copertina: testo identico alla rev 41 (salvo la targhetta)', V.cop.t.length, t.length, t === V.cop.t);
